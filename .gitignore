@@ -136,3 +136,7 @@ db_delta_*/
 evals/results/
 docs/reports/_derived/__pycache__/
 visualizer/dist/
+# The walkthrough site's own config (the *.json rule above would hide it)
+!visualizer/package.json
+!visualizer/package-lock.json
+!visualizer/tsconfig.json
