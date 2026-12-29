@@ -47,8 +47,8 @@ only, no server code, no network requests at run time).
 ## After a pipeline refresh
 
 When the reports or the white paper are regenerated, quoted figures move. The
-workflow re-runs the tests when those documents change and fails on the first
-figure that no longer matches, naming it. Update the value (and its `find`
+workflow re-runs the tests when those documents change and fails, naming each
+figure that no longer matches. Update the value (and its `find`
 phrase, if the wording changed) in `src/data/facts.ts`, run `npm test`, and
 commit. If the case itself stops being a good example, the story lives in
 `src/scenes/`.
@@ -70,7 +70,7 @@ commit. If the case itself stops being a good example, the story lives in
 | Option | Effect |
 |---|---|
 | `?scene=N` | Open scene N (out-of-range values go to the nearest scene) |
-| `&t=S` | Start S seconds into the scene |
+| `&t=S` | Open paused on the step under way S seconds into the scene, shown settled |
 | `&low=1` | Low-effects mode (also switches on by itself if the picture is slow) |
 | `&motion=reduce` | No movement: each step appears settled |
 | `?text=1` | The whole walkthrough as plain text |

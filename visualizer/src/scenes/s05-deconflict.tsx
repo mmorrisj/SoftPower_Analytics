@@ -65,6 +65,7 @@ export const deconflict: SceneScript = {
       id: 'split',
       at: SPLIT_AT,
       caption: 'It splits them. The trade forum in Amman is its own event. The other three names are one visit.',
+      illustrative: true,
       camera: both,
       layout: 'clustersSplit',
       subjects: [nameSpots[0], splitSpot],

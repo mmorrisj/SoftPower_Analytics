@@ -25,7 +25,7 @@ function Extras({ t }: { t: number }) {
       <Label at={[c[0] + 0.2, c[1] - 1.75, c[2]]} opacity={found} tone="case">
         articles about the visit
       </Label>
-      <ExampleLabel at={ASK} opacity={asked} tone="strong" item={question} prefix="question: " />
+      <ExampleLabel at={ASK} opacity={asked} tone="strong" item={question} prefix="question: " keepInView />
       {NEAREST.map((to, index) => (
         <Segment key={index} from={ASK} to={to} colour={palette.edge} opacity={shown(t, 23 + index * 0.4) * 0.8} dashed />
       ))}

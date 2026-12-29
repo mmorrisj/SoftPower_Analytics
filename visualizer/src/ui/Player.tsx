@@ -3,6 +3,8 @@ import { ParticleField } from '../field/ParticleField';
 import { Stage } from '../scene/Stage';
 import { scenes } from '../scenes';
 import { usePlayer, useShownTime } from '../store';
+import { TAG } from '../data/illustrative';
+import { isNarrow } from './narrow';
 import { timings } from '../theme';
 import { stepIndexAt } from '../timeline/playback';
 import { writeAddress } from '../timeline/address';
@@ -10,8 +12,6 @@ import { TechPanel } from './TechPanel';
 import { TopBar } from './TopBar';
 import { Transport } from './Transport';
 
-/** Below this width the technical panel sits under the caption instead of beside the scene. */
-const NARROW = 720;
 /** Pixels between the side panel and the edge of the window. Matches --gap in styles.css. */
 const SIDE_GAP = 14;
 
@@ -77,7 +77,7 @@ export function Player({ onLost }: { onLost: () => void }) {
   // Tell the stage how much of the window the panels cover, so the scene is framed in what is left.
   useLayoutEffect(() => {
     const measure = () => {
-      const narrow = window.innerWidth < NARROW;
+      const narrow = isNarrow();
       usePlayer.getState().set({
         covered: {
           top: top.current?.offsetHeight ?? 0,
@@ -115,6 +115,7 @@ export function Player({ onLost }: { onLost: () => void }) {
         </p>
         <p className="caption" key={step.id} aria-live="polite">
           {step.caption}
+          {step.illustrative && <span className="tag caption-tag">{TAG}</span>}
         </p>
         <div className="dock-panel">{panel}</div>
         <Transport />

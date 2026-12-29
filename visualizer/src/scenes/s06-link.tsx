@@ -1,7 +1,7 @@
 import { say } from '../data/facts';
 import { phases } from '../data/illustrative';
 import { dayX, TIMELINE } from '../field/layouts';
-import { Arc, ExampleLabel, Label, Segment, shown } from '../scene/parts';
+import { Arc, ExampleList, Label, Segment, shown } from '../scene/parts';
 import { palette } from '../theme';
 import { progressAt } from '../timeline/easing';
 import { caseEvent, front, PAPER } from './shared';
@@ -15,11 +15,8 @@ const AXIS_Y = -4.3;
 const LINK_AT = 11;
 const DAYS_SHOWN = 14;
 const ticks = Array.from({ length: DAYS_SHOWN }, (_, day) => day);
-const phaseSpots: Vec3[] = [
-  [dayX(first), y + 0.6, 0],
-  [dayX((first + last) / 2), y + 1.15, 0],
-  [dayX(last), y + 0.6, 0],
-];
+/** The three phases read left to right above the row, under one tag. */
+const phaseSpot: Vec3 = [dayX((first + last) / 2), y + 0.9, 0];
 
 function Extras({ t }: { t: number }) {
   const axis = shown(t, 1.5);
@@ -38,9 +35,7 @@ function Extras({ t }: { t: number }) {
       <Label at={[dayX(6.5), AXIS_Y - 0.4, 0]} opacity={axis} tone="muted" wideOnly>
         two weeks, one column a day; each row is one event
       </Label>
-      {phases.map((item, index) => (
-        <ExampleLabel key={index} at={phaseSpots[index]} opacity={shown(t, 4 + index * 0.6, LINK_AT)} tone="case" item={item} />
-      ))}
+      <ExampleList at={phaseSpot} tone="case" inline items={phases} opacities={phases.map((_, index) => shown(t, 4 + index * 0.6, LINK_AT))} />
       {days.slice(0, -1).map((day, index) => (
         <Arc
           key={day}
@@ -69,7 +64,8 @@ export const link: SceneScript = {
     {
       id: 'days',
       at: 0,
-      caption: 'Lay the daily events out by date. The visit appears on several days: it is announced, it happens, it is followed up.',
+      caption: 'Lay the daily events out by date. A visit like this appears on several days: it is announced, it happens, it is followed up.',
+      illustrative: true,
       camera: front(20, 0, -0.3),
       layout: 'timeline',
       subjects: [

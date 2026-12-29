@@ -88,7 +88,7 @@ export const cluster: SceneScript = {
         rows: [
           ['method', 'DBSCAN'],
           ['eps', `${say('eps')} (cosine distance)`],
-          ['min_samples', '1, so a lone article is still a cluster'],
+          ['min_samples', 'one, so a lone article is still a cluster'],
           ['writes', 'event_clusters'],
         ],
         note: 'By design this step never links one day to another. That comes two scenes on.',
@@ -99,6 +99,7 @@ export const cluster: SceneScript = {
       id: 'close',
       at: 21,
       caption: 'Around the visit it has drawn one group. Look closely: three of these names are the visit, and one is something else.',
+      illustrative: true,
       camera: closeOnCase,
       layout: 'clusters',
       subjects: [nameSpots[0], lookAlikeSpot],

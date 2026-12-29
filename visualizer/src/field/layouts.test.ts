@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildCorpus, SPLIT_DAY, CASE_EVENT, LOOK_ALIKE_EVENT } from '../data/corpus';
 import { number } from '../data/facts';
-import { COLUMN, FIELDS, LAYOUTS, layoutOf, stateOf, type DocState } from './layouts';
+import { COLUMN, FIELDS, LAYOUTS, layoutOf, stateOf, type DocState, ENTITY_NODES } from './layouts';
 
 const corpus = buildCorpus(2000);
 const all = (id: (typeof LAYOUTS)[number]): DocState[] => corpus.docs.map((d) => stateOf(layoutOf(id, corpus), d.i));
@@ -83,6 +83,14 @@ describe('layouts', () => {
     const caseDoc = corpus.docs.find((d) => d.caseDoc)!;
     const other = corpus.docs.find((d) => d.salient && !d.caseDoc && !d.selfReported)!;
     expect([states[caseDoc.i].r, states[caseDoc.i].g, states[caseDoc.i].b]).toEqual([states[other.i].r, states[other.i].g, states[other.i].b]);
+  });
+
+  it('gathers some of the case around every entity, so none stands empty', () => {
+    const states = all('graph');
+    for (const node of ENTITY_NODES) {
+      const near = corpus.docs.filter((d) => d.caseDoc && Math.hypot(states[d.i].x - node[0], states[d.i].y - node[1]) < 1.5);
+      expect(near.length).toBeGreaterThan(5);
+    }
   });
 
   it('drops self-reported documents out of the corroborated columns, so Turkey leads and Iran is last', () => {

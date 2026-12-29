@@ -34,6 +34,7 @@ function Extras({ t }: { t: number }) {
             <Segment from={ENTITY_NODES[link.from]} to={ENTITY_NODES[link.to]} colour={palette.entity} opacity={visible * (typed ? 0.9 : 0.45)} width={typed ? 2 : 1} dashed={!typed} />
             <Label at={midpoint(ENTITY_NODES[link.from], ENTITY_NODES[link.to])} opacity={visible} tone={typed ? 'plain' : 'muted'}>
               {link.type}
+              {typed && <span className="label-tag">{TAG}</span>}
             </Label>
           </group>
         );

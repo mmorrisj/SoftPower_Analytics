@@ -1,4 +1,5 @@
 import { SCOPE_NOTE } from '../data/facts';
+import { TAG } from '../data/illustrative';
 import { scenes } from '../scenes';
 import { PanelBody } from './TechPanel';
 
@@ -24,7 +25,10 @@ export function TextVersion({ reason }: { reason?: string }) {
           <p className="principle">{scene.principle}</p>
           {scene.steps.map((step) => (
             <article key={step.id} className="text-step">
-              <p className="caption-text">{step.caption}</p>
+              <p className="caption-text">
+                {step.caption}
+                {step.illustrative && <span className="tag caption-tag">{TAG}</span>}
+              </p>
               <div className="text-panel">
                 <h3>{step.panel.title}</h3>
                 <PanelBody panel={step.panel} />

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Step, Timed } from '../scenes/types';
-import { advance, cameraAt, nextStep, previousStep, settledTime, stepIndexAt } from './playback';
+import { timings } from '../theme';
+import { advance, cameraAt, moveStep, nextStep, previousStep, settledTime, stepIndexAt } from './playback';
 
 const pose = (x: number) => ({ position: [x, 0, 10] as const, target: [x, 0, 0] as const });
 const step = (id: string, at: number, x = 0): Step => ({ id, at, caption: id, camera: pose(x), panel: { title: id }, layout: 'stream' });
@@ -58,10 +59,32 @@ describe('nextStep and previousStep', () => {
 });
 
 describe('settledTime', () => {
-  it('is the last moment of the step under way', () => {
-    expect(settledTime(a, 3)).toBeCloseTo(8, 1);
-    expect(settledTime(a, 3)).toBeLessThan(8);
-    expect(settledTime(a, 9)).toBe(20);
+  it('is after the step has finished moving', () => {
+    expect(settledTime(a, 3)).toBeGreaterThanOrEqual(0 + timings.move + timings.moveSpread);
+    expect(settledTime(a, 9)).toBeGreaterThanOrEqual(8 + timings.move + timings.moveSpread);
+  });
+  it("is before the step's own labels start to fade for the next step", () => {
+    expect(settledTime(a, 3)).toBeLessThan(8 - timings.appear);
+    expect(settledTime(a, 9)).toBeLessThan(20 - timings.appear);
+  });
+  it('is the same wherever in the step it is asked', () => {
+    expect(settledTime(a, 0)).toBe(settledTime(a, 7.9));
+    expect(settledTime(a, settledTime(a, 0))).toBe(settledTime(a, 0));
+  });
+});
+
+describe('moveStep', () => {
+  it('moves by whole steps, wherever in the step it starts', () => {
+    expect(moveStep(scenes, { scene: 0, t: 7.2 }, 1)).toEqual({ scene: 0, t: 8 });
+    expect(moveStep(scenes, { scene: 0, t: 19 }, -1)).toEqual({ scene: 0, t: 0 });
+  });
+  it('crosses into the scenes on either side', () => {
+    expect(moveStep(scenes, { scene: 0, t: 19 }, 1)).toEqual({ scene: 1, t: 0 });
+    expect(moveStep(scenes, { scene: 1, t: 3 }, -1)).toEqual({ scene: 0, t: 8 });
+  });
+  it('stops at the two ends', () => {
+    expect(moveStep(scenes, { scene: 0, t: 3 }, -1)).toEqual({ scene: 0, t: 0 });
+    expect(moveStep(scenes, { scene: 1, t: 9 }, 1)).toEqual({ scene: 1, t: 7 });
   });
 });
 

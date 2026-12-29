@@ -35,7 +35,7 @@ function Extras({ t }: { t: number }) {
           </group>
         );
       })}
-      <ExampleLabel at={[ASSISTANT[0] - 1.2, ASSISTANT[1] + 2.1, 0]} opacity={shown(t, ASK_AT + 1.5, VERIFY_AT)} tone="strong" item={question} prefix="question: " />
+      <ExampleLabel at={[ASSISTANT[0] - 1.2, ASSISTANT[1] + 2.1, 0]} opacity={shown(t, ASK_AT + 1.5, VERIFY_AT)} tone="strong" item={question} prefix="question: " keepInView />
       <Label at={[REPORTS_AT[0], REPORTS_AT[1] + 2.0, 0]} opacity={shown(t, VERIFY_AT + 1.5, TRACE_AT)} tone="case">
         every finding checked before it ships
       </Label>

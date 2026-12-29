@@ -23,6 +23,12 @@ export function PanelBody({ panel }: { panel: Panel }) {
       {panel.source && (
         <p className="source">
           Source: <a href={REPOSITORY + panel.source}>{panel.source}</a>
+          {panel.alsoSource && (
+            <>
+              {' and '}
+              <a href={REPOSITORY + panel.alsoSource}>{panel.alsoSource}</a>
+            </>
+          )}
         </p>
       )}
     </>

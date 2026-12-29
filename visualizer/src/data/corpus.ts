@@ -85,9 +85,10 @@ function buildEvents(): Event[] {
 const EVENTS = buildEvents();
 const eventsOf = (actor: Actor) => EVENTS.map((e, index) => ({ e, index })).filter(({ e, index }) => e.actor === actor && index > LOOK_ALIKE_EVENT).map(({ index }) => index);
 
-const CASE_EVERY = 33;
-const LOOK_ALIKE_EVERY = 100;
-const KEPT_SHARE = 0.6;
+const CASE_EVERY = 50;
+const LOOK_ALIKE_EVERY = 150;
+/** More are set aside than kept, as the first caption says. The exact share is not a published figure. */
+const KEPT_SHARE = 0.4;
 
 function buildDoc(i: number): Doc {
   const random = mulberry32(SEED + 7919 * (i + 1));

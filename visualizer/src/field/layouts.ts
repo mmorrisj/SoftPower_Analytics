@@ -54,6 +54,17 @@ export const SCORE = { bottom: -3.2, top: 3.4 };
 export const scoreY = (score: number) => SCORE.bottom + ((score - 1) / 9) * (SCORE.top - SCORE.bottom);
 /** Where the look-alike cluster sits relative to the case: first beside it, then clear of it. */
 export const LOOK_ALIKE_OFFSET = { merged: [0.8, 0.15, 0] as Vec3, split: [1.5, -2.5, 0] as Vec3 };
+const caseRanks = new WeakMap<Corpus, Map<number, number>>();
+/** A case document's place in the order of case documents. */
+function caseRank(corpus: Corpus, d: Doc): number {
+  let rank = caseRanks.get(corpus);
+  if (!rank) {
+    rank = new Map(corpus.docs.filter((doc) => doc.caseDoc).map((doc, order) => [doc.i, order]));
+    caseRanks.set(corpus, rank);
+  }
+  return rank.get(d.i) ?? 0;
+}
+
 export const ENTITY_NODES: readonly Vec3[] = [
   [-2.6, 1.5, 0],
   [2.6, 1.5, 0],
@@ -221,7 +232,8 @@ function place(id: LayoutId, d: Doc, corpus: Corpus, r: Ranks): DocState {
     }
     case 'graph': {
       if (!d.caseDoc) return state((d.a - 0.5) * 17, (d.b - 0.5) * 9.5, -7 - d.c * 3, DOCUMENT, 0.1);
-      const node = ENTITY_NODES[d.i % ENTITY_NODES.length];
+      // Dealt out in turn, so every entity gets its share of the case.
+      const node = ENTITY_NODES[caseRank(corpus, d) % ENTITY_NODES.length];
       const radius = 0.35 + d.a * 0.35;
       return drawn(d, node[0] + Math.cos(TAU * d.b) * radius, node[1] + Math.sin(TAU * d.b) * radius, node[2] + (d.c - 0.5) * 0.5, 1);
     }

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { scenes } from './scenes';
-import { advance, nextStep, previousStep, settledTime, type Place } from './timeline/playback';
+import { advance, moveStep, nextStep, previousStep, settledTime, type Place } from './timeline/playback';
 
 /** How much of the window panels cover, in pixels. The scene is framed in what is left. */
 export interface Covered {
@@ -29,6 +29,9 @@ const clampPlace = ({ scene, t }: Place): Place => {
   return { scene: index, t: Math.min(Math.max(t, 0), scenes[index].duration) };
 };
 
+/** While paused a step is shown settled, so the picture always matches the caption beside it. */
+const settle = ({ scene, t }: Place): Place => ({ scene, t: settledTime(scenes[scene], t) });
+
 export const usePlayer = create<Player>((set, get) => ({
   scene: 0,
   t: 0,
@@ -48,9 +51,9 @@ export const usePlayer = create<Player>((set, get) => ({
     // Pressing play at the very end starts the story again.
     set(last ? { scene: 0, t: 0, playing: true } : { playing: !now.playing });
   },
-  next: () => set(nextStep(scenes, get())),
-  previous: () => set(previousStep(scenes, get())),
-  goTo: (place) => set(clampPlace(place)),
+  next: () => set(get().playing ? nextStep(scenes, get()) : settle(moveStep(scenes, get(), 1))),
+  previous: () => set(get().playing ? previousStep(scenes, get()) : settle(moveStep(scenes, get(), -1))),
+  goTo: (place) => set(get().playing ? clampPlace(place) : settle(clampPlace(place))),
   set: (part) => set(part),
 }));
 

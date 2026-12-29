@@ -13,8 +13,8 @@ export interface EffectsSettings {
 }
 
 export const effects: Record<EffectsMode, EffectsSettings> = {
-  full: { bloom: true, documents: 2000, maxPixelRatio: 2, antialias: true },
-  low: { bloom: false, documents: 700, maxPixelRatio: 1, antialias: false },
+  full: { bloom: true, documents: 3000, maxPixelRatio: 2, antialias: true },
+  low: { bloom: false, documents: 1050, maxPixelRatio: 1, antialias: false },
 };
 
 export const look = {

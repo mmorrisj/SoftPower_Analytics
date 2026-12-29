@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { scenes } from './scenes';
 import { usePlayer } from './store';
 import { readAddress } from './timeline/address';
+import { isNarrow } from './ui/narrow';
 import { LandingPage } from './ui/LandingPage';
 import { Player } from './ui/Player';
 import { TextVersion } from './ui/TextVersion';
@@ -22,9 +23,10 @@ const LOST_3D = 'The browser stopped drawing the 3D scene, so here is the walkth
 
 if (address.scene !== null) {
   const reduced = address.motion === 'reduce' || systemReduced;
-  usePlayer.getState().goTo({ scene: address.scene - 1, t: address.t });
+  // A link to a scene plays it. A link to a step inside one opens paused on that step, shown settled.
   // With reduced motion nothing plays by itself: the visitor steps through settled pictures.
-  usePlayer.getState().set({ low: address.low, reduced, playing: !reduced && address.t === 0, panelOpen: window.innerWidth >= 720 });
+  usePlayer.getState().set({ low: address.low, reduced, playing: !reduced && address.t === 0, panelOpen: !isNarrow() });
+  usePlayer.getState().goTo({ scene: address.scene - 1, t: address.t });
 }
 
 /** With nothing in the address, the landing page. `?scene=4` opens a scene, and `?text=1` the text version. */

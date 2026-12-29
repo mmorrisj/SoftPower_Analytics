@@ -53,7 +53,7 @@ export const ingest: SceneScript = {
           ['writes', 'documents (PostgreSQL)'],
           ['corpus', `${say('documents')} documents`],
         ],
-        note: 'Each dot stands for a document. The dots are a fixed, made-up sample shaped like the real corpus, not the corpus itself.',
+        note: 'Each dot stands for a document. The dots are a fixed, made-up sample shaped like the real corpus, not the corpus itself, and the share kept at the gate is not to scale.',
         source: PAPER,
       },
     },

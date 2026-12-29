@@ -1,23 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import { buildCorpus, CASE_EVENT, DAYS, LOOK_ALIKE_EVENT, SPLIT_DAY } from './corpus';
+import { effects } from '../theme';
 import { number } from './facts';
 
-const corpus = buildCorpus(2000);
+const FULL = effects.full.documents;
+const LOW = effects.low.documents;
+
+const corpus = buildCorpus(FULL);
 const share = (n: number, of: number) => n / of;
 
 describe('buildCorpus', () => {
   it('builds the same documents every time', () => {
-    expect(buildCorpus(2000)).toEqual(corpus);
+    expect(buildCorpus(FULL)).toEqual(corpus);
   });
 
   it('gives low-effects mode the first documents of the same list', () => {
-    expect(buildCorpus(700).docs).toEqual(corpus.docs.slice(0, 700));
+    expect(buildCorpus(LOW).docs).toEqual(corpus.docs.slice(0, LOW));
   });
 
-  it('keeps about six documents in ten at the salience gate', () => {
+  it('sets aside most documents at the salience gate, as the first caption says', () => {
     const kept = corpus.docs.filter((d) => d.salient).length;
-    expect(share(kept, corpus.docs.length)).toBeGreaterThan(0.55);
-    expect(share(kept, corpus.docs.length)).toBeLessThan(0.65);
+    expect(share(kept, corpus.docs.length)).toBeGreaterThan(0.35);
+    expect(share(kept, corpus.docs.length)).toBeLessThan(0.45);
+  });
+
+  it('leaves enough kept documents to fill the later scenes', () => {
+    expect(corpus.docs.filter((d) => d.salient).length).toBeGreaterThan(1100);
   });
 
   it('holds one case: 50 to 70 kept documents from China about one event', () => {
@@ -28,7 +36,7 @@ describe('buildCorpus', () => {
   });
 
   it('keeps the case visible in low-effects mode', () => {
-    expect(buildCorpus(700).docs.filter((d) => d.caseDoc).length).toBeGreaterThanOrEqual(20);
+    expect(buildCorpus(LOW).docs.filter((d) => d.caseDoc).length).toBeGreaterThanOrEqual(20);
   });
 
   it('spreads the case over several days, including the day shown in the clustering scenes', () => {

@@ -425,6 +425,17 @@ button {
   color: var(--c-selfReported);
 }
 
+.label-word + .label-word::before {
+  content: '  →  ';
+  white-space: pre;
+}
+
+.caption-tag {
+  display: block;
+  margin-top: 4px;
+  font-weight: 400;
+}
+
 .label-tag,
 .label-sub,
 .label-line {
@@ -620,7 +631,7 @@ button {
 
 /* Narrow windows: the technical panel moves under the caption and starts folded */
 
-@media (max-width: 719px) {
+@media (max-width: 719px), (max-height: 519px) {
   .side {
     display: none;
   }
@@ -665,10 +676,25 @@ button {
 
   .label {
     font-size: 11px;
+    white-space: normal;
+    width: max-content;
+    max-width: 78vw;
   }
 
   .label-strong {
     font-size: var(--text-s);
+  }
+
+  /* In a small scene the tag on pinned labels is shortened, so neighbouring labels do not run into each other. */
+  .label .label-tag {
+    font-size: 0;
+    letter-spacing: 0;
+  }
+
+  .label .label-tag::after {
+    content: 'example';
+    font-size: 8.5px;
+    letter-spacing: 0.08em;
   }
 
   .top {
@@ -693,6 +719,55 @@ button {
 
   .text-step {
     grid-template-columns: 1fr;
+  }
+}
+
+/* A phone on its side: little height, so the caption block is kept small. */
+@media (max-height: 519px) {
+  .scene-name {
+    display: none;
+  }
+
+  .dock {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    justify-items: start;
+    gap: 6px 14px;
+    padding-top: 22px;
+  }
+
+  .caption {
+    min-height: 0;
+    max-width: none;
+    text-align: left;
+    font-size: 15px;
+  }
+
+  .caption-tag {
+    display: inline;
+    margin-left: 8px;
+  }
+
+  .dock-panel {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .dock-panel .tech-head {
+    padding: 5px 10px;
+  }
+
+  .dock-panel .tech-head .eyebrow {
+    display: none;
+  }
+
+  .transport {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .transport .dots {
+    display: none;
   }
 }
 

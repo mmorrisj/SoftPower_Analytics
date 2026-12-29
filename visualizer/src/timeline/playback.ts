@@ -52,12 +52,29 @@ export function previousStep(scenes: readonly Timed[], now: Place): Place {
   return { scene: 0, t: 0 };
 }
 
-const BEFORE_NEXT = 0.001;
+/** Moves by whole steps, into the scenes on either side, and lands on the start of the step reached. */
+export function moveStep(scenes: readonly Timed[], now: Place, by: 1 | -1): Place {
+  const { steps } = scenes[now.scene];
+  const index = stepIndexAt(steps, now.t) + by;
+  if (index >= 0 && index < steps.length) return { scene: now.scene, t: steps[index].at };
+  const scene = now.scene + by;
+  if (scene < 0 || scene >= scenes.length) return { scene: now.scene, t: steps[stepIndexAt(steps, now.t)].at };
+  const there = scenes[scene].steps;
+  return { scene, t: by === 1 ? 0 : there[there.length - 1].at };
+}
 
-/** For reduced motion: the moment the step under way has finished moving, so nothing is shown in flight. */
+/** Seconds kept clear before a step's labels start to fade for the next step. */
+const BEFORE_FADE = 0.05;
+
+/**
+ * The moment a step is shown at when nothing should be in flight: its picture
+ * has finished moving, and its own labels have not begun to fade for the next
+ * step. Used for reduced motion, and for stepping or opening a link while paused.
+ */
 export function settledTime(scene: Timed, t: number): number {
-  const next = scene.steps[stepIndexAt(scene.steps, t) + 1];
-  return next ? next.at - BEFORE_NEXT : scene.duration;
+  const index = stepIndexAt(scene.steps, t);
+  const moved = scene.steps[index].at + timings.move + timings.moveSpread;
+  return Math.max(moved, stepEnd(scene, index) - timings.appear - BEFORE_FADE);
 }
 
 /** Where a step ends: the start of the next one, or the end of the scene. */

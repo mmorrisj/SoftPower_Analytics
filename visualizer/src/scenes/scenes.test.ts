@@ -15,9 +15,11 @@ const steps = scenes.flatMap((scene) => scene.steps.map((step, index) => ({ scen
 
 /** Every piece of text a panel shows, apart from code copied from the repository and tagged examples. */
 const panelText = (panel: Panel): string[] => [panel.title, panel.note ?? '', ...(panel.rows ?? []).flat()];
-const published = Object.values(facts).flatMap((f) => [f.value, f.find ?? '']).join(' ');
-/** Runs of two or more digits, with any commas between them. */
-const figures = (text: string): string[] => text.match(/\d[\d,]*\d/g) ?? [];
+/** Whole numbers as written: digits with any commas or decimal point inside, and a percent sign if one follows. */
+const figures = (text: string): string[] => text.match(/(?<![A-Za-z\d.])\d+(?:,\d{3})*(?:\.\d+)?%?/g) ?? [];
+const published = new Set(Object.values(facts).flatMap((f) => figures(`${f.value} ${f.find ?? ''}`)));
+/** Words in a caption that only the made-up examples can vouch for. */
+const MADE_UP = [/Amman/, /trade forum/, /announced/, /three (of these )?names/, /lands high/, /passes the test/];
 
 /** The windows the site is checked at: a laptop with the panel open, and a phone held upright. */
 const SHAPES = [
@@ -63,13 +65,21 @@ describe('the story', () => {
 
   it.each(steps)('$name cites a document that exists', ({ step }) => {
     expect(step.panel.source, 'every panel names where its facts come from').toBeTruthy();
-    expect(existsSync(resolve(root, step.panel.source!)), `${step.panel.source} does not exist`).toBe(true);
+    for (const path of [step.panel.source!, step.panel.alsoSource].filter(Boolean)) expect(existsSync(resolve(root, path!)), `${path} does not exist`).toBe(true);
   });
 
   it.each(steps)('$name shows no figure that is not a published fact', ({ step }) => {
     for (const text of [step.caption, ...panelText(step.panel)]) {
-      for (const figure of figures(text)) expect(published.includes(figure), `"${figure}" in "${text}" is not in facts.ts`).toBe(true);
+      for (const figure of figures(text)) expect(published.has(figure), `"${figure}" in "${text}" is not in facts.ts`).toBe(true);
     }
+  });
+
+  it.each(steps)('$name marks its caption when it narrates a made-up example', ({ step }) => {
+    if (MADE_UP.some((word) => word.test(step.caption))) expect(step.illustrative, `"${step.caption}"`).toBe(true);
+  });
+
+  it.each(steps)('$name leaves room for its picture to settle and its labels to be read', ({ scene, step, index }) => {
+    expect(stepEnd(scene, index) - step.at).toBeGreaterThanOrEqual(timings.move + timings.moveSpread + 2 * timings.appear);
   });
 
   for (const [shape, aspect] of SHAPES) {

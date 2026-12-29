@@ -4,7 +4,7 @@ import { COLUMN, columnHeight, columnX, CORROBORATED_ORDER, RAW_ORDER } from '..
 import { Frame, Label, Segment, shown } from '../scene/parts';
 import { palette, timings } from '../theme';
 import { easeInOut, progressAt } from '../timeline/easing';
-import { CHINA, front, REPORTS } from './shared';
+import { CHINA, front, REPORTS, PAPER } from './shared';
 import type { SceneScript, Vec3 } from './types';
 
 const MARK_AT = 9;
@@ -55,7 +55,7 @@ function Extras({ t }: { t: number }) {
         self-reported coverage, set aside
       </Label>
       <Label at={[chinaX, chinaTop + 1.15, 0]} opacity={shown(t, CASE_AT + 1.5)} tone="case">
-        yellow: the visit, carried by third-party coverage
+        yellow: articles about the visit, in this sample
       </Label>
     </>
   );
@@ -120,6 +120,7 @@ export const provenance: SceneScript = {
           ['Iran', `${say('selfShareIran')} of its footprint is Iranian state media`],
         ],
         source: REPORTS,
+        alsoSource: PAPER,
       },
     },
     {
@@ -156,12 +157,13 @@ export const provenance: SceneScript = {
           ['events gate', `an initiative counts when ${say('gateShare')} of its coverage is third-party, from ${say('gateOutlets')} independent outlets`],
         ],
         source: REPORTS,
+        alsoSource: PAPER,
       },
     },
     {
       id: 'case',
       at: CASE_AT,
-      caption: 'The visit passes the test: it is carried by third-party coverage, and it moved China to Jordan sharply in a single month.',
+      caption: 'The visit shows in the corroborated count: coverage China did not write moved China to Jordan sharply in a single month.',
       camera: front(13, chinaX + 0.9, chinaTop - 0.9),
       layout: 'actorsCase',
       subjects: [

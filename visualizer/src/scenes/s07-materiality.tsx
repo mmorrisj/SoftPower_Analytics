@@ -95,8 +95,9 @@ export const materiality: SceneScript = {
     {
       id: 'case',
       at: 20,
-      caption: 'The visit lands high: a head-of-state visit that produced signed agreements, with capital behind them.',
-      camera: front(12.5, at[0] * 0.5, at[1] - 0.6),
+      caption: 'A head-of-state visit that produced signed agreements scores high. The reason is stored beside the number.',
+      illustrative: true,
+      camera: front(15, at[0] * 0.45, at[1] - 0.9),
       layout: 'scored',
       subjects: [at],
       panel: {

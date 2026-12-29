@@ -41,6 +41,8 @@ export interface Panel {
   example?: Illus<Example>;
   /** Repository path the facts in this panel come from. */
   source?: string;
+  /** A second document, where the panel also draws on one. */
+  alsoSource?: string;
 }
 
 export interface Step {
@@ -49,6 +51,8 @@ export interface Step {
   at: number;
   /** The substance layer: one or two plain sentences. */
   caption: string;
+  /** Set when the caption narrates detail from the made-up examples. It is then shown with the tag. */
+  illustrative?: true;
   camera: CameraPose;
   panel: Panel;
   /** The arrangement the documents have settled into by the end of this step. */
