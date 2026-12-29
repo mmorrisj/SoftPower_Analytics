@@ -1,0 +1,108 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { PerspectiveCamera, Vector3 } from 'three';
+import { describe, expect, it } from 'vitest';
+import { facts, number, SCOPE_NOTE } from '../data/facts';
+import { LAYOUTS } from '../field/layouts';
+import { fovForAspect } from '../scene/Stage';
+import { look, timings } from '../theme';
+import { stepEnd } from '../timeline/playback';
+import { scenes } from './index';
+import type { Panel, Step } from './types';
+
+const root = resolve(__dirname, '../../..');
+const steps = scenes.flatMap((scene) => scene.steps.map((step, index) => ({ scene, step, index, name: `${scene.number}.${index + 1} ${step.id}` })));
+
+/** Every piece of text a panel shows, apart from code copied from the repository and tagged examples. */
+const panelText = (panel: Panel): string[] => [panel.title, panel.note ?? '', ...(panel.rows ?? []).flat()];
+const published = Object.values(facts).flatMap((f) => [f.value, f.find ?? '']).join(' ');
+/** Runs of two or more digits, with any commas between them. */
+const figures = (text: string): string[] => text.match(/\d[\d,]*\d/g) ?? [];
+
+/** The windows the site is checked at: a laptop with the panel open, and a phone held upright. */
+const SHAPES = [
+  ['a wide window', 1.66],
+  ['a tall window', 0.7],
+] as const;
+const EDGE = 0.94;
+
+function inView(step: Step, aspect: number, point: readonly [number, number, number]): boolean {
+  const camera = new PerspectiveCamera(fovForAspect(aspect), aspect, look.camera.near, look.camera.far);
+  camera.position.set(...step.camera.position);
+  camera.lookAt(...step.camera.target);
+  camera.updateMatrixWorld();
+  camera.updateProjectionMatrix();
+  const p = new Vector3(...point).project(camera);
+  return Math.abs(p.x) <= EDGE && Math.abs(p.y) <= EDGE && p.z > -1 && p.z < 1;
+}
+
+describe('the story', () => {
+  it('has ten scenes, numbered in order', () => {
+    expect(scenes.map((s) => s.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(new Set(scenes.map((s) => s.id)).size).toBe(scenes.length);
+  });
+
+  it.each(scenes)('scene $number has a title, a principle and steps in time order', (scene) => {
+    expect(scene.title.length).toBeGreaterThan(3);
+    expect(scene.principle.length).toBeGreaterThan(20);
+    expect(scene.steps.length).toBeGreaterThanOrEqual(3);
+    expect(scene.steps[0].at).toBe(0);
+    scene.steps.forEach((step, index) => {
+      const length = stepEnd(scene, index) - step.at;
+      expect(length, `${step.id} is on screen long enough to read and for the documents to settle`).toBeGreaterThanOrEqual(Math.max(timings.leastStep, timings.move + timings.moveSpread));
+    });
+  });
+
+  it.each(steps)('$name has a short caption and a technical panel', ({ step }) => {
+    expect(step.caption.length).toBeGreaterThan(20);
+    expect(step.caption.length).toBeLessThanOrEqual(170);
+    expect(step.panel.title.length).toBeGreaterThan(3);
+    expect((step.panel.rows?.length ?? 0) + (step.panel.code ? 1 : 0)).toBeGreaterThan(0);
+    expect(LAYOUTS).toContain(step.layout);
+  });
+
+  it.each(steps)('$name cites a document that exists', ({ step }) => {
+    expect(step.panel.source, 'every panel names where its facts come from').toBeTruthy();
+    expect(existsSync(resolve(root, step.panel.source!)), `${step.panel.source} does not exist`).toBe(true);
+  });
+
+  it.each(steps)('$name shows no figure that is not a published fact', ({ step }) => {
+    for (const text of [step.caption, ...panelText(step.panel)]) {
+      for (const figure of figures(text)) expect(published.includes(figure), `"${figure}" in "${text}" is not in facts.ts`).toBe(true);
+    }
+  });
+
+  for (const [shape, aspect] of SHAPES) {
+    it.each(steps.filter(({ step }) => step.subjects?.length))(`$name keeps its subjects in sight in ${shape}`, ({ step }) => {
+      for (const point of step.subjects!) expect(inView(step, aspect, point), `${point.join(', ')} is out of sight`).toBe(true);
+    });
+  }
+
+  it.each(steps)('$name names its subjects', ({ step }) => {
+    expect(step.subjects?.length ?? 0).toBeGreaterThan(0);
+  });
+});
+
+describe('the published findings the story rests on', () => {
+  it('rank the four actors by raw volume with Iran first', () => {
+    expect(number('rawIran')).toBeGreaterThan(number('rawTurkey'));
+    expect(number('rawTurkey')).toBeGreaterThan(number('rawChina'));
+    expect(number('rawChina')).toBeGreaterThan(number('rawRussia'));
+  });
+
+  it('rank them by corroborated volume with Turkey first and Iran last', () => {
+    expect(number('corTurkey')).toBeGreaterThan(number('corChina'));
+    expect(number('corChina')).toBeGreaterThan(number('corRussia'));
+    expect(number('corRussia')).toBeGreaterThan(number('corIran'));
+  });
+
+  it('carry the scope note exactly as the reports print it', () => {
+    const reports = readFileSync(resolve(root, 'docs/reports/README.md'), 'utf8').replace(/\n> /g, ' ').replace(/\s+/g, ' ');
+    expect(reports).toContain(SCOPE_NOTE);
+  });
+
+  it('end on the scope note', () => {
+    const last = scenes[scenes.length - 1];
+    expect(last.steps[last.steps.length - 1].panel.note).toBe(SCOPE_NOTE);
+  });
+});
