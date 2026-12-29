@@ -1,0 +1,72 @@
+# Builds the "how it works" walkthrough (visualizer/) and publishes it to GitHub Pages.
+# One-time setup: in the repository, go to Settings > Pages and set Source to "GitHub Actions".
+#
+# The walkthrough quotes figures from the reports and the white paper, and its
+# tests check each one against those documents. So this also runs when they
+# change: a refreshed report that moves a quoted figure fails here, naming the
+# figure, until visualizer/src/data/facts.ts is updated to match.
+name: Walkthrough site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'visualizer/**'
+      - 'docs/reports/**'
+      - 'docs/Soft_Power_Analytics_White_Paper.md'
+      - 'docs/PIPELINE_REFRESH_RUNBOOK.md'
+      - '.github/workflows/pages.yml'
+  pull_request:
+    paths:
+      - 'visualizer/**'
+      - 'docs/reports/**'
+      - 'docs/Soft_Power_Analytics_White_Paper.md'
+      - 'docs/PIPELINE_REFRESH_RUNBOOK.md'
+      - '.github/workflows/pages.yml'
+  # Lets you run it by hand from the Actions tab.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time. A newer run waits for the one in progress instead of cancelling it half way.
+concurrency:
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: visualizer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: visualizer/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@v5
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: visualizer/dist
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

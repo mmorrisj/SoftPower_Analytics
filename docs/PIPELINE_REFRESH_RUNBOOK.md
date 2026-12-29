@@ -127,7 +127,9 @@ Bump the window constants (`_derived/build_analytics.py` END, `build_us.py` inli
 `analyze_category` ×3, `analyze_recipient` ×17, `gen_recipient_reports` → review prose against
 the new numbers (**cite distinct-document figures from stats.json — never sum
 `provenance_intensity` across category cells, that double-counts multi-category docs**) →
-update `INSIGHT_REPORT_PROMPT.md` Part F/I inventory + `manifest.md` note → commit.
+update `INSIGHT_REPORT_PROMPT.md` Part F/I inventory + `manifest.md` note → update the figures the
+walkthrough site quotes in `visualizer/src/data/facts.ts` (`cd visualizer && npm test` names each
+one that no longer matches the reports) → commit.
 
 ## 9. Ship
 Refresh base-image digest pins (`docker pull` + inspect), bump version refs, release via

@@ -135,3 +135,8 @@ db_delta_*/
 # Machine-generated eval outputs (curated findings live in evals/FINDINGS.md)
 evals/results/
 docs/reports/_derived/__pycache__/
+visualizer/dist/
+# The walkthrough site's own config (the *.json rule above would hide it)
+!visualizer/package.json
+!visualizer/package-lock.json
+!visualizer/tsconfig.json
