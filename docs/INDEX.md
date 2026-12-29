@@ -13,6 +13,7 @@
 - **[INSIGHT_REPORT_PROMPT.md](INSIGHT_REPORT_PROMPT.md)** - Analytic doctrine: provenance normalization, the corroborated-initiative gate, report-generation playbook
 - **[reports/_derived/manifest.md](reports/_derived/manifest.md)** - Derived analytics artifacts (DDL + promotion recommendations)
 - **[Soft_Power_Analytics_White_Paper.md](Soft_Power_Analytics_White_Paper.md)** - Platform white paper (v6.1)
+- **[../visualizer/README.md](../visualizer/README.md)** - Animated "how it works" walkthrough of the pipeline, published to GitHub Pages
 
 ## Deployment Guides
 - **[../DEPLOYMENT.md](../DEPLOYMENT.md)** - Start here: decision tree routing to the right deployment doc
