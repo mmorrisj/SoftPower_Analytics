@@ -5,7 +5,7 @@ Middle East & North Africa, runs an AI/ML pipeline that turns ~765K documents in
 events, resolved entities, and materiality-scored initiatives, and serves the results as
 interactive analytics, a research assistant, and analytic insight reports.
 
-**[See how it works](https://mmorrisj.github.io/SoftPower_Analytics/)**: an animated walkthrough of the pipeline.
+**[See how it works: an animated walkthrough of the pipeline](https://mmorrisj.github.io/SoftPower_Analytics/)**
 
 ```
 raw documents ─► salience gate ─► LLM extraction ─► normalized DB ─► embeddings
@@ -293,7 +293,7 @@ alembic/           Database migrations
 | [DOCKER_WORKFLOW.md](DOCKER_WORKFLOW.md) | Development workflow and image builds |
 | [CLAUDE.md](CLAUDE.md) | Complete architecture and development guide |
 | [docs/Soft_Power_Analytics_White_Paper.md](docs/Soft_Power_Analytics_White_Paper.md) | Platform white paper |
-| [visualizer/README.md](visualizer/README.md) | Animated "how it works" walkthrough of the pipeline (GitHub Pages site) |
+| [visualizer/README.md](visualizer/README.md) | Animated "how it works" walkthrough of the pipeline ([live site](https://mmorrisj.github.io/SoftPower_Analytics/)) |
 | [docs/INSIGHT_REPORT_PROMPT.md](docs/INSIGHT_REPORT_PROMPT.md) | Analytic methodology & report doctrine |
 | [docs/reports/README.md](docs/reports/README.md) | The insight reports + cross-actor synthesis |
 | [docs/TESTING.md](docs/TESTING.md) | Test suite usage |
