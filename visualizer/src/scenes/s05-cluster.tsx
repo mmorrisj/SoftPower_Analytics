@@ -50,7 +50,7 @@ function Extras({ t }: { t: number }) {
 
 export const cluster: SceneScript = {
   id: 'cluster',
-  number: 4,
+  number: 5,
   title: 'Daily clustering',
   principle: 'Many articles about one thing on one day are one event, not many.',
   duration: 32,

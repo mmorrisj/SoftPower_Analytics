@@ -1,7 +1,7 @@
 import { clusterExample, clusterNames } from '../data/illustrative';
 import { ExampleLabel, ExampleList, Label, Ring, Segment, shown } from '../scene/parts';
 import { palette } from '../theme';
-import { closeOnCase, lookAlikeLine, lookAlikeSpot, MERGED, nameSpots, otherClusters } from './s04-cluster';
+import { closeOnCase, lookAlikeLine, lookAlikeSpot, MERGED, nameSpots, otherClusters } from './s05-cluster';
 import { centres, PAPER, RUNBOOK, view } from './shared';
 import type { SceneScript, Vec3 } from './types';
 
@@ -38,7 +38,7 @@ function Extras({ t }: { t: number }) {
 
 export const deconflict: SceneScript = {
   id: 'deconflict',
-  number: 5,
+  number: 6,
   title: 'A model checks every cluster',
   principle: 'A language model decides whether each cluster is one event or several that only sound alike.',
   duration: 32,

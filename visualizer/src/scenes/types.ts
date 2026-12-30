@@ -10,6 +10,11 @@ export interface CameraPose {
 
 /** Every arrangement the field of documents can settle into. See field/layouts.ts. */
 export type LayoutId =
+  | 'tracked'
+  | 'trackedByKind'
+  | 'backdrop'
+  | 'batchWaiting'
+  | 'batchIn'
   | 'stream'
   | 'gate'
   | 'kept'

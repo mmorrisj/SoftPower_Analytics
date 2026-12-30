@@ -30,7 +30,7 @@ function Extras({ t }: { t: number }) {
 
 export const ingest: SceneScript = {
   id: 'ingest',
-  number: 1,
+  number: 2,
   title: 'Ingest and the salience gate',
   principle: 'Most news is not about soft power. The tool keeps only what is.',
   duration: 30,

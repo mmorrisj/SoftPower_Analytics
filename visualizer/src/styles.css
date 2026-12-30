@@ -557,6 +557,11 @@ button {
   font-weight: 600;
 }
 
+.size-when {
+  color: var(--c-textMuted);
+  font-size: var(--text-xs);
+}
+
 .key-model {
   color: var(--c-event);
 }
@@ -674,6 +679,76 @@ button {
 .product-lines {
   height: 17px;
   background: repeating-linear-gradient(var(--c-quiet) 0 2px, transparent 2px 5px);
+}
+
+.mini-bars {
+  display: grid;
+  gap: 6px;
+  width: 146px;
+  padding: 10px 11px;
+  border: 1px solid var(--c-panelBorder);
+  border-radius: 6px;
+  background: var(--c-background);
+  font-size: var(--text-s);
+  text-align: center;
+}
+
+.mini-plot {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+}
+
+.mini-plot > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 104px;
+}
+
+.mini-plot i {
+  flex: none;
+  display: block;
+  width: 100%;
+  max-height: 68px;
+}
+
+.mini-plot small {
+  color: var(--c-textMuted);
+  font-size: var(--text-xs);
+}
+
+.mini-bars em {
+  color: var(--c-caseDoc);
+  font-style: normal;
+}
+
+.month-box {
+  width: 104px;
+  padding: 14px 6px;
+  border: 1px solid var(--c-quiet);
+  border-radius: 6px;
+  background: var(--c-background);
+  color: var(--c-textMuted);
+  text-align: center;
+  line-height: 1.3;
+}
+
+.month-box.counted {
+  border-color: var(--c-event);
+  background: var(--c-tile);
+  color: var(--c-text);
+}
+
+.month-box.partial {
+  border-style: dashed;
+}
+
+.month-box small {
+  display: block;
+  font-size: var(--text-xs);
 }
 
 /* The landing page and the text version */
@@ -821,6 +896,18 @@ button {
   font-size: var(--text-l);
 }
 
+/* Between a phone and a laptop there is no room for a number for every scene. */
+@media (max-width: 979px) {
+  .picker {
+    display: none;
+  }
+
+  .scene-menu {
+    display: block;
+    margin-left: auto;
+  }
+}
+
 /* Narrow windows: the technical panel moves under the caption and starts folded */
 
 @media (max-width: 719px), (max-height: 519px) {
@@ -895,6 +982,17 @@ button {
     padding: 2px 3px;
     font-size: 10.5px;
     white-space: normal;
+  }
+
+  .mini-bars {
+    width: 124px;
+    padding: 7px 8px;
+  }
+
+  .month-box {
+    width: 74px;
+    padding: 9px 3px;
+    font-size: 11px;
   }
 
   .product-card {

@@ -24,8 +24,8 @@ describe('layouts', () => {
 
   const COLUMNS = ['actorsRaw', 'actorsMarked', 'actorsCorroborated'];
 
-  // The agent's second question is not about the case, so its sources go dark there, the case with them.
-  it.each(LAYOUTS.filter((id) => id !== 'outputsAskedAgain'))('%s keeps the case in sight', (id) => {
+  // The backdrop is only a backdrop. The agent's second question is not about the case, so its sources go dark there, the case with them.
+  it.each(LAYOUTS.filter((id) => id !== 'outputsAskedAgain' && id !== 'backdrop'))('%s keeps the case in sight', (id) => {
     for (const d of corpus.docs) if (d.caseDoc) expect(stateOf(layoutOf(id, corpus), d.i).alpha).toBeGreaterThan(0.5);
   });
 

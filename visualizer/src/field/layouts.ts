@@ -1,6 +1,7 @@
 import { ACTORS, CASE_EVENT, LOOK_ALIKE_EVENT, SPLIT_DAY, type Actor, type Corpus, type Doc } from '../data/corpus';
 import { number, type FactId } from '../data/facts';
 import { agentAsks } from '../data/illustrative';
+import { KINDS, POWERS, RECIPIENTS } from '../data/tracked';
 import { productLine } from '../data/products';
 import type { LayoutId, Vec3 } from '../scenes/types';
 import { palette } from '../theme';
@@ -26,6 +27,11 @@ export interface DocState {
 export const FIELDS = 8;
 
 export const LAYOUTS = [
+  'tracked',
+  'trackedByKind',
+  'backdrop',
+  'batchWaiting',
+  'batchIn',
   'stream',
   'gate',
   'kept',
@@ -222,6 +228,20 @@ function inColumn(position: number, x: number, perLayer: number): Vec3 {
   return [x + ((cell % COLUMN.across) - (COLUMN.across - 1) / 2) * COLUMN.cell, COLUMN.floor + (layer + 0.5) * perLayer, (Math.floor(cell / COLUMN.across) - (COLUMN.deep - 1) / 2) * COLUMN.cell];
 }
 
+const powerOf = (actor: Actor): Vec3 => POWERS.find((power) => power.actor === actor)!.at;
+const stateAt = (name: string): Vec3 => RECIPIENTS.find((recipient) => recipient.name === name)!.at;
+/** Where a document's story is headed. Made up, as the sample is, except that the visit runs from China to Jordan. */
+function headedFor(d: Doc): Vec3 {
+  if (d.caseDoc) return stateAt('Jordan');
+  const others = RECIPIENTS.filter((recipient) => recipient.name !== d.actor);
+  return others[d.i % others.length].at;
+}
+const between = (from: Vec3, to: Vec3, p: number): Vec3 => [from[0] + (to[0] - from[0]) * p, from[1] + (to[1] - from[1]) * p, 0];
+/** Every tenth kept document plays the new batch in the last scene, with the case among the ones already in. */
+const isNew = (d: Doc): boolean => !d.caseDoc && d.i % 10 === 3;
+export const CORPUS_AT: Vec3 = [-3.6, 0.6, 0];
+export const BATCH_AT: Vec3 = [5.4, 0.6, 0];
+
 function place(id: LayoutId, d: Doc, corpus: Corpus, r: Ranks): DocState {
   if (id === 'stream') {
     const x = -8 + 16 * d.a;
@@ -237,6 +257,24 @@ function place(id: LayoutId, d: Doc, corpus: Corpus, r: Ranks): DocState {
     case 'kept': {
       const radius = 3.3 * Math.sqrt(d.a);
       return drawn(d, radius * Math.cos(TAU * d.b) * 1.6, radius * Math.sin(TAU * d.b) * 0.95, (d.c - 0.5) * 2.4, 0.6);
+    }
+    case 'tracked': {
+      const [x, y] = between(powerOf(d.actor), headedFor(d), 0.1 + d.a * 0.78);
+      return drawn(d, x, y + d.gy * 0.04, d.gz * 0.1, 0.5);
+    }
+    case 'trackedByKind': {
+      const kind = KINDS[d.caseDoc ? 2 : Math.floor(d.c * KINDS.length)].at;
+      const [x, y] = d.a < 0.5 ? between(powerOf(d.actor), kind, 0.15 + d.a * 1.3) : between(kind, headedFor(d), 0.2 + (d.a - 0.5) * 1.3);
+      return drawn(d, x, y + d.gy * 0.04, d.gz * 0.1, 0.5);
+    }
+    case 'backdrop':
+      return state((d.a - 0.5) * 17, (d.b - 0.5) * 9.5, -7 - d.c * 3, d.caseDoc ? CASE : DOCUMENT, 0.1);
+    case 'batchWaiting':
+    case 'batchIn': {
+      const waiting = id === 'batchWaiting' && isNew(d);
+      const [cx, cy] = waiting ? BATCH_AT : CORPUS_AT;
+      const radius = (waiting ? 0.9 : 2.6) * Math.sqrt(d.a);
+      return drawn(d, cx + Math.cos(TAU * d.b) * radius, cy + Math.sin(TAU * d.b) * radius, (d.c - 0.5) * 0.6, isNew(d) ? 0.9 : 0.5, isNew(d) ? EVENT : DOCUMENT);
     }
     case 'cardFocus': {
       if (d.i === r.focus) return state(FOCUS[0], FOCUS[1], FOCUS[2], CASE, 1, 3.2);

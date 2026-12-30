@@ -47,7 +47,7 @@ const bandRow = (scores: string, name: string, dollars: string) => [scores, `${n
 
 export const materiality: SceneScript = {
   id: 'materiality',
-  number: 7,
+  number: 8,
   title: 'Materiality',
   principle: 'Not every event matters equally. Each gets a score, and a written reason for it.',
   duration: 31,

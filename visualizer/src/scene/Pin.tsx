@@ -22,6 +22,8 @@ export default function Pin({ at, opacity = 1, keepInView = false, children }: {
   useLayoutEffect(() => {
     if (!host) return;
     element.className = 'pin';
+    // Out of sight until the first frame has put it in its place.
+    element.style.opacity = '0';
     host.appendChild(element);
     const made = createRoot(element);
     root.current = made;

@@ -114,7 +114,7 @@ const subjects: Vec3[] = [
 
 export const agent: SceneScript = {
   id: 'agent',
-  number: 11,
+  number: 12,
   title: 'The agent, and the way back',
   principle: 'The fifth product has no fixed route: the agent decides what each question needs. And every product traces back to its articles.',
   duration: DURATION,
@@ -161,7 +161,7 @@ export const agent: SceneScript = {
     {
       id: 'doctrine',
       at: DOCTRINE_AT,
-      caption: 'Its tools carry the bias controls from scene nine, so it cannot answer from raw counts. And it can offer the full report workflow.',
+      caption: 'Its tools carry the bias controls shown earlier, so it cannot answer from raw counts. And it can offer the full report workflow.',
       camera,
       layout: 'outputs',
       subjects,

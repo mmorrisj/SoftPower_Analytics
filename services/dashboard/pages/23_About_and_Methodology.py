@@ -638,7 +638,7 @@ with tab4:
         st.markdown("""
         **Data Coverage**:
         - Temporal: July 2024 - November 2025
-        - Geographic: 5 influencers × 19 recipients
+        - Geographic: 5 influencers × 18 recipients
         - Categories: 8 primary categories
         - Event summaries: 10,107 (daily/weekly/monthly)
         """)

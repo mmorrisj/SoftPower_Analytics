@@ -57,7 +57,7 @@ function Extras({ t }: { t: number }) {
 
 export const link: SceneScript = {
   id: 'link',
-  number: 6,
+  number: 7,
   title: 'Linking across days',
   principle: 'A visit is announced, happens and is followed up. That is one event over many days, not a new event each day.',
   duration: 33,

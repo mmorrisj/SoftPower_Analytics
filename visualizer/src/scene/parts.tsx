@@ -161,3 +161,29 @@ export function ProductCard({ at, title, where, opacity = 1 }: { at: Vec3; title
     </Pin>
   );
 }
+
+/** A published run of monthly figures as small bars, each drawn to scale within its own run. */
+export function MiniBars({ at, title, values, months, verdict, grow, opacity = 1, colour = palette.document }: { at: Vec3; title: string; values: readonly number[]; months: readonly string[]; verdict: string; grow: number; opacity?: number; colour?: string }) {
+  if (opacity <= 0.01) return null;
+  const tallest = Math.max(...values);
+  return (
+    <Pin at={at} opacity={opacity} keepInView>
+      <div className="mini-bars">
+        <strong>{title}</strong>
+        <div className="mini-plot">
+          {values.map((value, k) => {
+            const risen = clamp01(grow * values.length - k);
+            return (
+              <div key={months[k]}>
+                <span style={{ opacity: risen }}>{value.toLocaleString('en-US')}</span>
+                <i style={{ height: Math.max((value / tallest) * 68 * risen, 1.5), background: colour }} />
+                <small>{months[k]}</small>
+              </div>
+            );
+          })}
+        </div>
+        <em style={{ opacity: clamp01(grow * 4 - 3) }}>{verdict}</em>
+      </div>
+    </Pin>
+  );
+}

@@ -2,12 +2,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { facts } from './facts';
-import { nextOf, PRODUCT_LINES, productLine } from './products';
+import { NEW_BATCH, nextOf, PRODUCT_LINES, productLine, REBUILD } from './products';
 
 const root = resolve(__dirname, '../../..');
 const read = (path: string) => readFileSync(resolve(root, path), 'utf8');
 
-describe.each(PRODUCT_LINES)('the $id workflow', (line) => {
+describe.each([...PRODUCT_LINES, NEW_BATCH, REBUILD])('the $id workflow', (line) => {
   it('names only code that exists', () => {
     for (const { name, file } of line.stages) if (file) expect(existsSync(resolve(root, file)), `${name}: ${file}`).toBe(true);
   });
@@ -37,6 +37,17 @@ describe('the report workflow', () => {
       const needs = [...(read(file!).match(/depends_on[^=]*= \[([^\]]*)\]/)?.[1] ?? '').matchAll(/"(\w+)"/g)].map((match) => fileOf(match[1]));
       for (const need of needs) expect(need).toBeLessThan(index);
     });
+  });
+});
+
+describe('a new batch', () => {
+  it('runs jobs the runbook lists, in its order, and a model for each', () => {
+    const runbook = read('docs/PIPELINE_REFRESH_RUNBOOK.md');
+    const jobs = NEW_BATCH.stages.flatMap((stage) => stage.job ?? []);
+    const places = jobs.map((job) => runbook.indexOf(job, runbook.indexOf('## 3.')));
+    expect(Math.min(...places)).toBeGreaterThan(-1);
+    expect(places).toEqual(places.toSorted((a, b) => a - b));
+    for (const stage of NEW_BATCH.stages) expect(Boolean(stage.job), stage.name).toBe(stage.model === true);
   });
 });
 

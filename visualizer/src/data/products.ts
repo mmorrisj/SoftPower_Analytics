@@ -13,20 +13,26 @@ export interface Stage {
   /** Stages this one hands on to, by position in the list. Left out, it is the next one. */
   to?: readonly number[];
   file?: string;
+  /** The batch job a model runs, for a stage of a refresh. */
+  job?: string;
 }
 
-export interface ProductLine {
-  id: 'summaries' | 'publications' | 'insight' | 'report';
+export interface Flow {
+  id: string;
   /** The name in the overview. */
   name: string;
   stages: readonly Stage[];
   /** What comes out, and where it ends up. */
   product: { title: string; where: string; at: Vec3 };
-  /** Data sources it reads, by position in SOURCES (field/layouts.ts), and the stages they feed. */
+  /** Data sources it reads (none for a refresh), by position in SOURCES (field/layouts.ts), and the stages they feed. */
   sources: readonly number[];
   feeds: readonly number[];
   /** The stages the marker visits, in order. */
   route: readonly number[];
+}
+
+export interface ProductLine extends Flow {
+  id: 'summaries' | 'publications' | 'insight' | 'report';
 }
 
 const SUMMARIES = 'services/pipeline/summaries/';
@@ -113,6 +119,49 @@ export const PRODUCT_LINES: readonly ProductLine[] = [
   },
 ];
 
+const BATCH = 'services/pipeline/';
+const upper = (index: number): Vec3 => [-7 + index * 2.7, 3, 0];
+const under = (index: number): Vec3 => [-7 + index * 2.7, 0, 0];
+
+/** What a new batch goes through (docs/PIPELINE_REFRESH_RUNBOOK.md). */
+export const NEW_BATCH: Flow = {
+  id: 'batch',
+  name: 'a new batch',
+  stages: [
+    { name: 'load', at: upper(0), file: `${BATCH}ingestion/dsr.py` },
+    { name: 'embed', at: upper(1), file: `${BATCH}embeddings/embed_missing_documents.py` },
+    { name: 'name events', at: upper(2), model: true, job: 'event_rename' },
+    { name: 'cluster days', at: upper(3), file: `${BATCH}events/batch_cluster_events.py` },
+    { name: 'check clusters', at: upper(4), model: true, job: 'cluster_deconflict' },
+    { name: 'link days', at: under(0), file: `${BATCH}events/consolidate_all_events.py` },
+    { name: 'check links', at: under(1), model: true, job: 'canonical_deconflict' },
+    { name: 'score', at: under(2), model: true, job: 'score_materiality' },
+    { name: 'people', at: under(3), model: true, job: 'daily_entity_extract' },
+    { name: 'summaries', at: under(4), model: true, job: 'score_summary_materiality', to: [] },
+  ],
+  product: { title: 'Updated events', where: 'the old ones, plus what is new', at: [6.7, 0, 0] },
+  sources: [],
+  feeds: [],
+  route: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+};
+
+export const REBUILD: Flow = {
+  id: 'rebuild',
+  name: 'the reports',
+  stages: [
+    { name: 'move the window', at: row(0) },
+    { name: 'rebuild tables', at: row(1), file: 'docs/reports/_derived/build_analytics.py' },
+    { name: 'redraw charts', at: row(2), file: 'docs/reports/_derived/analyze_theater.py' },
+    { name: 'review the text', at: row(3) },
+    { name: 'note changes', at: row(4), file: 'docs/reports/_derived/manifest.md' },
+    { name: 'release', at: row(5), file: 'scripts/docker/push-to-registry.sh', to: [] },
+  ],
+  product: { title: 'New edition', where: 'every report, same address', at: [6.6, ROW, 0] },
+  sources: [],
+  feeds: [],
+  route: [0, 1, 2, 3, 4, 5],
+};
+
 export const productLine = (id: ProductLine['id']): ProductLine => PRODUCT_LINES.find((line) => line.id === id)!;
 /** The stages a stage hands on to. */
-export const nextOf = (line: ProductLine, index: number): readonly number[] => line.stages[index].to ?? [index + 1];
+export const nextOf = (line: Pick<Flow, 'stages'>, index: number): readonly number[] => line.stages[index].to ?? [index + 1];

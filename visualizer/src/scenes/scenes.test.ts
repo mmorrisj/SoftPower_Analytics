@@ -55,8 +55,8 @@ function anchorsOf(path: string): string[] {
 }
 
 describe('the story', () => {
-  it('has eleven scenes, numbered in order', () => {
-    expect(scenes.map((s) => s.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+  it('has thirteen scenes, numbered in order', () => {
+    expect(scenes.map((s) => s.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
     expect(new Set(scenes.map((s) => s.id)).size).toBe(scenes.length);
   });
 
@@ -98,7 +98,7 @@ describe('the story', () => {
   });
 
   it('shows the workflow behind every product line, then the agent', () => {
-    const [products, agent] = scenes.slice(-2);
+    const [products, agent] = scenes.slice(-3);
     expect(products.steps.map((step) => step.id)).toEqual(['lines', ...PRODUCT_LINES.map((line) => line.id)]);
     expect(agent.steps.map((step) => step.id)).toEqual(['agent', 'another', 'doctrine', 'trace']);
     const panel = (scene: (typeof scenes)[number], id: string) => scene.steps.find((step) => step.id === id)!.panel;

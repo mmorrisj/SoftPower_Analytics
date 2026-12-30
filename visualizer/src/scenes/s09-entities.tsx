@@ -51,7 +51,7 @@ const subjects: Vec3[] = [labelSpot(ENTITY_NODES[0]), labelSpot(ENTITY_NODES[2])
 
 export const entitiesScene: SceneScript = {
   id: 'entities',
-  number: 8,
+  number: 9,
   title: 'Entities and relationships',
   principle: 'The same articles say who was involved. People and organisations are resolved and connected into a network.',
   duration: 32,

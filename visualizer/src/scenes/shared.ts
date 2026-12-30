@@ -9,6 +9,8 @@ export const REPORTS = 'docs/reports/README.md';
 export const CHINA = 'docs/reports/china/report.md';
 export const RUNBOOK = 'docs/PIPELINE_REFRESH_RUNBOOK.md';
 export const PUBLICATION = 'services/publication/README.md';
+export const THEATER = 'docs/reports/mena_theater/report.md';
+export const MANIFEST = 'docs/reports/_derived/manifest.md';
 export const AGENT = 'agent/README.md';
 
 /** A view from straight in front, `distance` away, centred on (x, y). */

@@ -23,7 +23,15 @@ async function open(page: Page, address: string) {
   await page.goto(address);
   await expect(page.locator('.scene-name')).toBeVisible();
   await expect(page.locator('.pin').first()).toBeAttached();
-  await page.waitForTimeout(700);
+  // Labels arrive over several frames, and drawing in software is slow. Wait until they have all arrived and stopped moving.
+  const picture = () => page.locator('.pin').evaluateAll((pins) => pins.map((pin) => `${pin.textContent}${(pin as HTMLElement).style.cssText}`).join());
+  await expect
+    .poll(async () => {
+      const before = await picture();
+      await page.waitForTimeout(400);
+      return before === (await picture()) && !/undefined/.test(before);
+    }, { timeout: 20_000 })
+    .toBe(true);
 }
 
 const step = (page: Page) => page.locator('.dots [aria-current="step"]').getAttribute('aria-label');
@@ -83,7 +91,7 @@ test.describe('keyboard', () => {
     await open(page, '?scene=1&low=1');
     await page.getByRole('button', { name: /^Scene 4:/ }).focus();
     await page.keyboard.press(' ');
-    await expect(page.locator('.scene-name')).toContainText('Scene 4 of 11');
+    await expect(page.locator('.scene-name')).toContainText('Scene 4 of 13');
     await expect(play(page)).toHaveText('Pause');
   });
 
@@ -96,13 +104,13 @@ test.describe('keyboard', () => {
 
 test.describe('address', () => {
   for (const [address, scene] of [
-    ['?scene=99&low=1', 11],
+    ['?scene=99&low=1', 13],
     ['?scene=0&low=1', 1],
     ['?scene=abc&low=1', 1],
   ] as const) {
     test(`${address} opens scene ${scene}`, async ({ page }) => {
       await open(page, address);
-      await expect(page.locator('.scene-name')).toContainText(`Scene ${scene} of 11`);
+      await expect(page.locator('.scene-name')).toContainText(`Scene ${scene} of 13`);
     });
   }
 
@@ -145,7 +153,7 @@ test('a phone picks scenes by name', async ({ page }) => {
   await open(page, '?scene=1&low=1');
   await page.getByRole('button', { name: /Choose a scene/ }).click();
   await page.getByRole('button', { name: /Materiality/ }).click();
-  await expect(page.locator('.scene-name')).toContainText('Scene 7 of 11');
+  await expect(page.locator('.scene-name')).toContainText('Scene 8 of 13');
 });
 
 test('opening the technical panel on a phone pauses the story', async ({ page }) => {

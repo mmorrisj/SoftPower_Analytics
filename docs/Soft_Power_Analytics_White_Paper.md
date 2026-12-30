@@ -74,7 +74,7 @@ event-to-document traceability.
 | Dimension | Figure |
 |-----------|--------|
 | **Corpus** | ~765K documents · 23 months of coverage (from Aug 2024) |
-| **Analytical scope** | 5 initiating powers · 4 instrument categories · 19-state MENA-centric recipient configuration |
+| **Analytical scope** | 5 initiating powers · 4 instrument categories · 18-state MENA-centric recipient configuration |
 | **Derived layers** | ~11K canonical events · ~13.5K resolved entities · full event→document traceability |
 | **Retrieval** | 659K+ vector embeddings (768-dim, HNSW-indexed) + lexical hybrid search + cross-encoder reranking |
 | **Classification quality** | GPT-4 category F1 0.865 (precision 0.94); distilled student contingency F1 0.81 |
@@ -1637,7 +1637,7 @@ theater from three angles:
 | **MENA Theater Assessment** | Cross-actor synthesis: influence market, contested terrain, initiative ledger, actor networks, temporal dynamics, early warning |
 | **Initiator deep dives** (5) | China, Iran, Russia, Turkey, plus a relational U.S. assessment |
 | **Category contests** (3) | Economic, Military, Social — cross-actor within one instrument |
-| **Recipient cards** (17) | "Who courts X?" for each MENA state |
+| **Recipient cards** (18) | "Who courts X?" for each MENA state |
 
 All magnitudes in these products use the provenance-corrected, initiative-grain metrics
 described in [Source Provenance and Bias Control](#source-provenance-and-bias-control).

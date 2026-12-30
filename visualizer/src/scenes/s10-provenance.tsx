@@ -77,7 +77,7 @@ const edges: Vec3[] = [
 
 export const provenance: SceneScript = {
   id: 'provenance',
-  number: 9,
+  number: 10,
   title: 'Provenance and corroboration',
   principle: "Raw volume misleads. Set aside each actor's own state media, and the leader drops to last.",
   duration: 48,

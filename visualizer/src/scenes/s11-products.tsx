@@ -1,9 +1,10 @@
 import { say } from '../data/facts';
-import { nextOf, PRODUCT_LINES, productLine, type ProductLine } from '../data/products';
+import { PRODUCT_LINES, productLine, type ProductLine } from '../data/products';
 import { SOURCE_RADIUS, SOURCES, SUPPLY_NODES } from '../field/layouts';
-import { Label, Marker, Node, ProductCard, Ring, Segment, shown, StageBox } from '../scene/parts';
+import { Label, Marker, Node, Ring, Segment, shown } from '../scene/parts';
+import { PHONE_KEY_Y, stretch, Workflow } from '../scene/Workflow';
 import { palette } from '../theme';
-import { easeInOut, progressAt } from '../timeline/easing';
+import { progressAt } from '../timeline/easing';
 import { isNarrow } from '../ui/narrow';
 import { AGENT, front, PAPER, PUBLICATION, RUNBOOK } from './shared';
 import type { SceneScript, Vec3 } from './types';
@@ -13,60 +14,6 @@ const PUBLICATIONS_AT = 24;
 const INSIGHT_AT = 37;
 const REPORT_AT = 52;
 const DURATION = 68;
-
-/** Seconds after a step begins before its marker sets off, and the time it takes over the whole route. */
-const SET_OFF = 2.6;
-const TRAVEL = 6.4;
-
-/** A phone held upright has height to spare and no width, so there the workflow is stretched upwards. */
-const stretch = (y: number): number => (y + 0.7) * 1.9 - 1;
-const PHONE_PRODUCT_Y = 7.6;
-const PHONE_KEY_Y = 10.6;
-
-/** The boxes in a long row take turns to sit higher and lower, or they would not fit side by side. A phone needs it for short rows too. */
-const placeOf = (line: ProductLine, index: number, narrow: boolean): Vec3 => {
-  const [x, row, z] = line.stages[index].at;
-  const longRow = line.id === 'summaries' || line.id === 'publications' || (line.id === 'report' && index >= 6);
-  const y = longRow || (narrow && index < 2) ? row + (index % 2 ? -0.7 : 0.7) : row;
-  return [x, narrow ? stretch(y) : y, z];
-};
-const productAt = ({ product }: ProductLine, narrow: boolean): Vec3 => (narrow ? [product.at[0], PHONE_PRODUCT_Y, 0] : product.at);
-
-/** One product line's workflow, with the visit travelling through it. */
-function Workflow({ line, t, from, to }: { line: ProductLine; t: number; from: number; to: number }) {
-  const narrow = isNarrow();
-  const opacity = shown(t, from + 0.6, to);
-  if (opacity <= 0.01) return null;
-  const spots = line.stages.map((_, index) => placeOf(line, index, narrow));
-  const end = productAt(line, narrow);
-  const stops = [...line.route.map((stage) => spots[stage]), end];
-  const along = progressAt(t, from + SET_OFF, TRAVEL) * (stops.length - 1);
-  const leg = Math.min(Math.floor(along), stops.length - 2);
-  const p = easeInOut(along - leg);
-  const at: Vec3 = [stops[leg][0] + (stops[leg + 1][0] - stops[leg][0]) * p, stops[leg][1] + (stops[leg + 1][1] - stops[leg][1]) * p, 0];
-  // A stage off the marker's route lights with the stage that hands on to it.
-  const reached = (stage: number): number => {
-    const onRoute = line.route.indexOf(stage);
-    if (onRoute >= 0) return onRoute;
-    const before = line.stages.findIndex((_, index) => nextOf(line, index).includes(stage));
-    return before >= 0 ? reached(before) + 1 : 0;
-  };
-  const done = along >= stops.length - 1.4;
-  return (
-    <>
-      {line.sources.map((source) =>
-        line.feeds.map((stage) => <Segment key={`${source}-${stage}`} from={[SUPPLY_NODES[source][0], SUPPLY_NODES[source][1] + SOURCE_RADIUS, 0]} to={spots[stage]} colour={palette.document} opacity={opacity * 0.35} dashed />),
-      )}
-      {line.stages.map((_, index) => nextOf(line, index).map((next) => <Segment key={`${index}-${next}`} from={spots[index]} to={spots[next]} opacity={opacity * (along >= reached(index) ? 0.9 : 0.3)} width={1.5} />))}
-      <Segment from={spots[line.route[line.route.length - 1]]} to={end} opacity={opacity * (done ? 0.9 : 0.3)} width={1.5} />
-      <Marker at={at} opacity={opacity} />
-      {line.stages.map((stage, index) => (
-        <StageBox key={stage.name} at={spots[index]} name={stage.name} model={stage.model} lit={along + 0.05 >= reached(index) && t >= from + SET_OFF ? 1 : 0} opacity={opacity} />
-      ))}
-      <ProductCard at={end} title={line.product.title} where={line.product.where} opacity={opacity * (done ? 1 : 0.35)} />
-    </>
-  );
-}
 
 const RAIL_TOP = 4.3;
 const RAIL_GAP = 1.15;
@@ -159,7 +106,7 @@ const stagesOf = (id: ProductLine['id'], model: boolean): string =>
 
 export const products: SceneScript = {
   id: 'products',
-  number: 10,
+  number: 11,
   title: 'How each product is made',
   principle: 'Five product lines, each with its own workflow over the same data. Some stages use a model, and the rest are plain code.',
   duration: DURATION,
