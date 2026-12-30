@@ -152,7 +152,7 @@ export const REBUILD: Flow = {
     { name: 'move the window', at: row(0) },
     { name: 'rebuild tables', at: row(1), file: 'docs/reports/_derived/build_analytics.py' },
     { name: 'redraw charts', at: row(2), file: 'docs/reports/_derived/analyze_theater.py' },
-    { name: 'review the text', at: row(3) },
+    { name: 'review the text', at: row(3), model: true },
     { name: 'note changes', at: row(4), file: 'docs/reports/_derived/manifest.md' },
     { name: 'release', at: row(5), file: 'scripts/docker/push-to-registry.sh', to: [] },
   ],

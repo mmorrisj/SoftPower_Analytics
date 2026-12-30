@@ -63,7 +63,7 @@ function Extras({ t }: { t: number }) {
         </Label>
       ))}
 
-      <Label at={[0, narrow ? PHONE_KEY_Y : 5.2, 0]} opacity={shown(t, PROCESS_AT + 0.6, WINDOW_AT)}>
+      <Label at={[0, narrow ? PHONE_KEY_Y : 5.2, 0]} opacity={Math.max(shown(t, PROCESS_AT + 0.6, WINDOW_AT), shown(t, REBUILD_AT + 0.6, VERDICT_AT))}>
         <span className="key-model">green: a model does the work</span> · grey: plain code
       </Label>
       <Workflow line={NEW_BATCH} t={t} from={PROCESS_AT} to={WINDOW_AT} />
@@ -135,7 +135,7 @@ export const refresh: SceneScript = {
         title: 'The corpus grows',
         rows: [
           ...SIZES.map((size) => [size.when, `${say(size.fact)} documents`] as const),
-          ['latest batch', `${say('lastBatch')} documents`],
+          ['latest in the log', `${say('lastBatch')} documents, added in late September`],
         ],
         note: 'Sizes are from the log kept with the reports, for 2026. The white paper quotes the July figure.',
         source: MANIFEST,
@@ -184,7 +184,7 @@ export const refresh: SceneScript = {
     {
       id: 'rebuild',
       at: REBUILD_AT,
-      caption: 'Scripts rebuild the tables and charts. The text is then reviewed against the new numbers, and a note records what changed.',
+      caption: 'Scripts rebuild the tables and charts. A model then reviews the text against the new numbers, and a note records what changed.',
       camera,
       layout: 'backdrop',
       subjects,
@@ -193,7 +193,7 @@ export const refresh: SceneScript = {
         rows: [
           ['tables', 'rebuilt from the whole corpus, not patched'],
           ['charts', 'redrawn for every actor, category and recipient'],
-          ['text', 'reviewed against the new figures'],
+          ['text', 'reviewed by Claude Fable against the new figures'],
           ['what changed', 'stated at the top of the reports, with details in the log'],
           ['this site', 'its tests fail until every quoted figure matches the new edition'],
         ],
