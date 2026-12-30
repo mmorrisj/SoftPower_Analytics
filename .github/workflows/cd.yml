@@ -1,12 +1,12 @@
 # ===========================================
-# CD Pipeline - Deploy on main branch
+# CD Pipeline - Publish images on main; deploy only when run by hand
 # ===========================================
 name: CD
 
 on:
   push:
     branches: [main]
-    # Only deploy when these paths change
+    # Only publish images when these paths change
     paths:
       - 'services/**'
       - 'shared/**'
@@ -16,7 +16,7 @@ on:
       - 'requirements.txt'
       - 'docker-compose*.yml'
 
-  # Allow manual trigger
+  # Publish and deploy. Needs the DEPLOY_HOST, DEPLOY_USER and DEPLOY_SSH_KEY secrets
   workflow_dispatch:
     inputs:
       environment:
@@ -112,8 +112,9 @@ jobs:
     name: Deploy to Server
     runs-on: ubuntu-latest
     needs: build-and-push
-    if: github.ref == 'refs/heads/main'
-    
+    # Manual runs only: no server is configured, so deploying on every push always failed
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+
     environment:
       name: ${{ inputs.environment || 'staging' }}
       url: ${{ vars.DEPLOY_URL }}  # Set in GitHub environment settings
