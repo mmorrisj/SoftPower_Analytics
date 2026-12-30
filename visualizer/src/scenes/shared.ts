@@ -8,6 +8,7 @@ export const PAPER = 'docs/Soft_Power_Analytics_White_Paper.md';
 export const REPORTS = 'docs/reports/README.md';
 export const CHINA = 'docs/reports/china/report.md';
 export const RUNBOOK = 'docs/PIPELINE_REFRESH_RUNBOOK.md';
+export const AGENT = 'agent/README.md';
 
 /** A view from straight in front, `distance` away, centred on (x, y). */
 export const front = (distance: number, x = 0, y = 0): CameraPose => ({ position: [x, y, distance], target: [x, y, 0] });

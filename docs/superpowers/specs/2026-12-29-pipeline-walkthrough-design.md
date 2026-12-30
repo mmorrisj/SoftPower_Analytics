@@ -79,7 +79,7 @@ Ten scenes. Each has three to six steps; the whole runs about six to eight minut
 | 7 | Materiality | Not all events matter equally; each gets a 1 to 10 score with a written reason. | Score anchors and dollar bands; observed range 2 to 9, mean near 4.7 |
 | 8 | Entities and relationships | Who was involved, and how they connect. | 5 entity types, 14 roles, 9 relationship types; cosine >= 0.88; co-occurrence graph |
 | 9 | Provenance and corroboration | Raw volume lies: remove each actor's own state media and the ranking inverts. | `source_geofocus`; gate of >= 50% third-party coverage from >= 3 outlets; the four-actor table |
-| 10 | What comes out | Summaries, reports, dashboard and the analyst assistant, each traceable back to articles. | Summary levels; layered RAG; report verification (57 findings, 0 refuted, 14 revised) |
+| 10 | What comes out | Two ways out of the same data sources: a fixed report workflow, and an agent that decides which sources each question needs. Both trace back to articles. | The 12-stage report workflow; the agent's tool loop and doctrine tools (`agent/README.md`); report verification (57 findings, 0 refuted, 14 revised) |
 
 Scene 9 is the peak of the story. It shows the four actors' raw bars (Iran 85,595; Turkey
 44,375; China 31,664; Russia 27,943) and then the self-reported share draining away to leave

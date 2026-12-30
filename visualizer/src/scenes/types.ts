@@ -26,7 +26,9 @@ export type LayoutId =
   | 'actorsMarked'
   | 'actorsCorroborated'
   | 'actorsCase'
-  | 'outputs';
+  | 'outputs'
+  | 'outputsAsked'
+  | 'outputsAskedAgain';
 
 /** The technical layer: what runs at this step, and where the facts come from. */
 export interface Panel {

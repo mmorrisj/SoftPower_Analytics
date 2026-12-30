@@ -16,9 +16,11 @@ export interface Fact {
 const PAPER = 'docs/Soft_Power_Analytics_White_Paper.md';
 const REPORTS = 'docs/reports/README.md';
 const CHINA = 'docs/reports/china/report.md';
+const AGENT = 'agent/README.md';
 
 const paper = (value: string, find?: string): Fact => ({ value, find, source: PAPER, asOf: 'White paper v6.1' });
 const reports = (value: string, find?: string): Fact => ({ value, find, source: REPORTS, asOf: 'Reports, window to 2026-08-31' });
+const agent = (value: string, find?: string): Fact => ({ value, find, source: AGENT, asOf: 'Agent README' });
 const china = (value: string, find?: string): Fact => ({ value, find, source: CHINA, asOf: 'China report, window to 2026-08-31' });
 
 export const facts = {
@@ -52,6 +54,7 @@ export const facts = {
   relationTypes: paper('9', 'Relationship Types (9 Types)'),
   entityTypes: paper('5', '5 core entity types'),
   // Report verification.
+  reportStages: agent('12', 'Fixed 12-stage validated report DAG'),
   findings: paper('57', '57 generated findings'),
   revised: paper('14', '14 revised'),
   refuted: paper('0', '0 refuted'),
