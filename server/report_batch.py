@@ -29,6 +29,7 @@ from openai import OpenAI
 project_root = Path(__file__).parent.parent
 sys.path.insert(0, str(project_root))
 
+from shared.utils.llm_params import completion_params
 from shared.database.database import get_session
 from shared.utils.utils import Config, gai
 from shared.utils.citation_utils import build_hyperlink
@@ -250,10 +251,7 @@ def prepare_report_batch_jsonl(
     event_count = 0
     entity_count = 0
 
-    # Temperature handling: gpt-5 family doesn't support non-1 values
-    extra_params = {}
-    if not model.startswith("gpt-5"):
-        extra_params["temperature"] = 0.4
+    extra_params = completion_params(model, temperature=0.4)
 
     # Event narratives
     for category, events in events_by_category.items():
