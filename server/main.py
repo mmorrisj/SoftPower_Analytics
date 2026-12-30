@@ -26,6 +26,7 @@ if env_path.exists():
     load_dotenv(env_path)
 
 from shared.database.database import get_session
+from shared.utils.provenance import is_third_party, is_unknown, provenance_summary
 from shared.cache.redis_cache import cache, init_cache, get_cache
 from shared.models.models import (
     Document, EventSummary, CanonicalEvent, DailyEventMention,
@@ -1765,8 +1766,14 @@ def get_overall_metrics():
             InitiatingCountry.initiating_country != RecipientCountry.recipient_country
         ).scalar() or 0
 
-        # Provenance: corroborated = docs NOT from the initiating actor's own state media
-        corroborated_docs = session.query(func.count(func.distinct(Document.doc_id))).join(
+        # Provenance: corroborated = docs from an identified outlet that is not the initiator's own.
+        # Docs with no recorded outlet focus are counted by themselves, as unknown.
+        corroborated_docs, unknown_docs = session.query(
+            func.count(func.distinct(Document.doc_id)).filter(
+                is_third_party(Document.source_geofocus, InitiatingCountry.initiating_country)
+            ),
+            func.count(func.distinct(Document.doc_id)).filter(is_unknown(Document.source_geofocus)),
+        ).select_from(Document).join(
             InitiatingCountry
         ).join(
             RecipientCountry, RecipientCountry.doc_id == Document.doc_id
@@ -1774,10 +1781,7 @@ def get_overall_metrics():
             InitiatingCountry.initiating_country.in_(INFLUENCERS),
             RecipientCountry.recipient_country.in_(RECIPIENTS),
             InitiatingCountry.initiating_country != RecipientCountry.recipient_country,
-            ~func.coalesce(Document.source_geofocus, '').ilike(
-                func.concat('%', InitiatingCountry.initiating_country, '%')
-            ),
-        ).scalar() or 0
+        ).one()
 
         # Total relationships
         total_relationships = session.query(
@@ -1899,11 +1903,7 @@ def get_overall_metrics():
             influencer_comparison=[{"influencer": inf, "count": count} for inf, count in influencer_comparison],
             monthly_trend=[{"month": str(month.date()) if month else None, "count": count} for month, count in reversed(monthly_trend)],
             category_by_influencer=category_by_influencer,
-            provenance={
-                "total_documents": total_docs,
-                "corroborated_documents": corroborated_docs,
-                "self_report_share": round(1 - corroborated_docs / total_docs, 3) if total_docs else 0.0,
-            },
+            provenance=provenance_summary(total_docs, corroborated_docs, unknown_docs),
         )
 
 @app.get("/api/metrics/influencer/{country}", response_model=InfluencerMetrics)
@@ -1926,8 +1926,14 @@ def get_influencer_metrics(country: str):
             InitiatingCountry.initiating_country != RecipientCountry.recipient_country
         ).scalar() or 0
 
-        # Provenance: corroborated = docs NOT from this initiator's own state media
-        corroborated_docs = session.query(func.count(func.distinct(Document.doc_id))).join(
+        # Provenance: corroborated = docs from an identified outlet that is not the initiator's own.
+        # Docs with no recorded outlet focus are counted by themselves, as unknown.
+        corroborated_docs, unknown_docs = session.query(
+            func.count(func.distinct(Document.doc_id)).filter(
+                is_third_party(Document.source_geofocus, country)
+            ),
+            func.count(func.distinct(Document.doc_id)).filter(is_unknown(Document.source_geofocus)),
+        ).select_from(Document).join(
             InitiatingCountry
         ).join(
             RecipientCountry, RecipientCountry.doc_id == Document.doc_id
@@ -1935,8 +1941,7 @@ def get_influencer_metrics(country: str):
             InitiatingCountry.initiating_country == country,
             RecipientCountry.recipient_country.in_(RECIPIENTS),
             InitiatingCountry.initiating_country != RecipientCountry.recipient_country,
-            ~func.coalesce(Document.source_geofocus, '').ilike(f'%{country}%'),
-        ).scalar() or 0
+        ).one()
 
         # Category breakdown
         category_breakdown = session.query(
@@ -2020,11 +2025,7 @@ def get_influencer_metrics(country: str):
             recipient_breakdown=[{"recipient": recip, "count": count} for recip, count in recipient_breakdown],
             monthly_trend=[{"month": str(month.date()) if month else None, "count": count} for month, count in reversed(monthly_trend)],
             source_breakdown=[{"source": source, "count": count} for source, count in source_breakdown],
-            provenance={
-                "total_documents": total_docs,
-                "corroborated_documents": corroborated_docs,
-                "self_report_share": round(1 - corroborated_docs / total_docs, 3) if total_docs else 0.0,
-            },
+            provenance=provenance_summary(total_docs, corroborated_docs, unknown_docs),
         )
 
 @app.get("/api/metrics/bilateral/{influencer}/{recipient}", response_model=BilateralMetrics)
@@ -2048,16 +2049,21 @@ def get_bilateral_metrics(influencer: str, recipient: str):
             RecipientCountry.recipient_country == recipient
         ).scalar() or 0
 
-        # Provenance: corroborated = docs NOT from this influencer's own state media
-        corroborated_docs = session.query(func.count(func.distinct(Document.doc_id))).join(
+        # Provenance: corroborated = docs from an identified outlet that is not the initiator's own.
+        # Docs with no recorded outlet focus are counted by themselves, as unknown.
+        corroborated_docs, unknown_docs = session.query(
+            func.count(func.distinct(Document.doc_id)).filter(
+                is_third_party(Document.source_geofocus, influencer)
+            ),
+            func.count(func.distinct(Document.doc_id)).filter(is_unknown(Document.source_geofocus)),
+        ).select_from(Document).join(
             InitiatingCountry
         ).join(
             RecipientCountry, RecipientCountry.doc_id == Document.doc_id
         ).filter(
             InitiatingCountry.initiating_country == influencer,
             RecipientCountry.recipient_country == recipient,
-            ~func.coalesce(Document.source_geofocus, '').ilike(f'%{influencer}%'),
-        ).scalar() or 0
+        ).one()
 
         # Category breakdown
         category_breakdown = session.query(
@@ -2164,11 +2170,7 @@ def get_bilateral_metrics(influencer: str, recipient: str):
             monthly_trend=[{"month": str(month.date()) if month else None, "count": count} for month, count in reversed(monthly_trend)],
             source_breakdown=[{"source": source, "count": count} for source, count in source_breakdown],
             recent_highlights=highlights,
-            provenance={
-                "total_documents": total_docs,
-                "corroborated_documents": corroborated_docs,
-                "self_report_share": round(1 - corroborated_docs / total_docs, 3) if total_docs else 0.0,
-            },
+            provenance=provenance_summary(total_docs, corroborated_docs, unknown_docs),
         )
 
 @app.get("/api/metrics/recipient/{country}", response_model=RecipientMetrics)
@@ -2191,8 +2193,14 @@ def get_recipient_metrics(country: str):
             InitiatingCountry.initiating_country != RecipientCountry.recipient_country
         ).scalar() or 0
 
-        # Provenance: corroborated = docs NOT from the initiating actor's own state media
-        corroborated_docs = session.query(func.count(func.distinct(Document.doc_id))).join(
+        # Provenance: corroborated = docs from an identified outlet that is not the initiator's own.
+        # Docs with no recorded outlet focus are counted by themselves, as unknown.
+        corroborated_docs, unknown_docs = session.query(
+            func.count(func.distinct(Document.doc_id)).filter(
+                is_third_party(Document.source_geofocus, InitiatingCountry.initiating_country)
+            ),
+            func.count(func.distinct(Document.doc_id)).filter(is_unknown(Document.source_geofocus)),
+        ).select_from(Document).join(
             InitiatingCountry
         ).join(
             RecipientCountry, RecipientCountry.doc_id == Document.doc_id
@@ -2200,10 +2208,7 @@ def get_recipient_metrics(country: str):
             RecipientCountry.recipient_country == country,
             InitiatingCountry.initiating_country.in_(INFLUENCERS),
             InitiatingCountry.initiating_country != RecipientCountry.recipient_country,
-            ~func.coalesce(Document.source_geofocus, '').ilike(
-                func.concat('%', InitiatingCountry.initiating_country, '%')
-            ),
-        ).scalar() or 0
+        ).one()
 
         # Influencer breakdown (which influencers engage with this recipient)
         influencer_breakdown = session.query(
@@ -2336,11 +2341,7 @@ def get_recipient_metrics(country: str):
             monthly_trend=[{"month": str(month.date()) if month else None, "count": count} for month, count in reversed(monthly_trend)],
             source_breakdown=[{"source": source, "count": count} for source, count in source_breakdown],
             recent_events=events,
-            provenance={
-                "total_documents": total_docs,
-                "corroborated_documents": corroborated_docs,
-                "self_report_share": round(1 - corroborated_docs / total_docs, 3) if total_docs else 0.0,
-            },
+            provenance=provenance_summary(total_docs, corroborated_docs, unknown_docs),
         )
 
 # ===== BILATERAL RELATIONSHIP ENDPOINTS =====
@@ -5431,23 +5432,25 @@ def get_competing_influence(
         ).all()
         inf_doc_map = {inf: count for inf, count in inf_docs}
 
-        # Corroborated docs per influencer — coverage NOT from that influencer's own state
-        # media (source_geofocus not naming the initiator). Provenance bias correction so
-        # cross-actor comparison isn't skewed by one actor's state-media volume.
+        # Corroborated docs per influencer — coverage from identified outlets that are not that
+        # influencer's own media. Provenance bias correction so cross-actor comparison isn't
+        # skewed by one actor's state-media volume. Outlets with no recorded focus are unknown.
         inf_corr = session.query(
             InitiatingCountry.initiating_country,
-            func.count(func.distinct(InitiatingCountry.doc_id)).label('corr')
-        ).join(
+            func.count(func.distinct(InitiatingCountry.doc_id)).filter(
+                is_third_party(Document.source_geofocus, InitiatingCountry.initiating_country)
+            ).label('corr'),
+            func.count(func.distinct(InitiatingCountry.doc_id)).filter(
+                is_unknown(Document.source_geofocus)
+            ).label('unknown'),
+        ).select_from(InitiatingCountry).join(
             Document, Document.doc_id == InitiatingCountry.doc_id
         ).join(
             RecipientCountry, RecipientCountry.doc_id == InitiatingCountry.doc_id
         ).filter(
             *base_filters,
-            ~func.coalesce(Document.source_geofocus, '').ilike(
-                func.concat('%', InitiatingCountry.initiating_country, '%')
-            ),
         ).group_by(InitiatingCountry.initiating_country).all()
-        inf_corr_map = {inf: c for inf, c in inf_corr}
+        inf_corr_map = {inf: (c, u) for inf, c, u in inf_corr}
 
         # Event counts + avg materiality per influencer (from CanonicalEvent via primary_recipients JSONB)
         inf_events = session.query(
@@ -5485,12 +5488,14 @@ def get_competing_influence(
             ec, am = inf_event_map.get(inf, (0, None))
             top_cat, _ = top_cat_map.get(inf, (None, 0))
             doc_c = inf_doc_map.get(inf, 0)
-            corr_c = inf_corr_map.get(inf, 0)
+            corr_c, unknown_c = inf_corr_map.get(inf, (0, 0))
+            provenance = provenance_summary(doc_c, corr_c, unknown_c)
             influencer_summary.append({
                 "influencer": inf,
                 "doc_count": doc_c,
                 "corroborated": corr_c,
-                "self_report_share": round(1 - corr_c / doc_c, 3) if doc_c else 0.0,
+                "self_report_share": provenance["self_report_share"],
+                "unknown_share": provenance["unknown_share"],
                 "event_count": ec or 0,
                 "top_category": top_cat,
                 "avg_materiality": round(float(am), 2) if am else None,
@@ -5565,8 +5570,8 @@ def get_competing_influence(
                 for e in events
             ]
 
-        # Corroborated category matrix — per (influencer, category), excluding that
-        # influencer's own state media (source_geofocus). Feeds the heatmap's Corroborated toggle.
+        # Corroborated category matrix — per (influencer, category), identified outlets only,
+        # excluding that influencer's own media. Feeds the heatmap's Corroborated toggle.
         cat_corr = session.query(
             InitiatingCountry.initiating_country,
             Category.category,
@@ -5579,9 +5584,7 @@ def get_competing_influence(
             Document, Document.doc_id == InitiatingCountry.doc_id
         ).filter(
             *base_filters,
-            ~func.coalesce(Document.source_geofocus, '').ilike(
-                func.concat('%', InitiatingCountry.initiating_country, '%')
-            ),
+            is_third_party(Document.source_geofocus, InitiatingCountry.initiating_country),
         ).group_by(InitiatingCountry.initiating_country, Category.category).all()
         ccorr = {}
         for inf, cat, count in cat_corr:

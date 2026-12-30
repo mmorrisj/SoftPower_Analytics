@@ -15,7 +15,7 @@ import {
   ResponsiveContainer,
 } from 'recharts'
 import { Activity, TrendingUp, Globe, Users } from 'lucide-react'
-import { fetchOverallMetrics } from '../api/client'
+import { fetchOverallMetrics, provenanceNote } from '../api/client'
 import { useDrilldown } from '../hooks/useDrilldown'
 import PageGuide from '../components/PageGuide'
 import './Pages.css'
@@ -111,7 +111,7 @@ export default function OverallMetrics() {
             </div>
             <p className="stat-value">{metrics.provenance.corroborated_documents.toLocaleString()}</p>
             <p style={{ fontSize: '0.875rem', fontWeight: 600, marginTop: '0.5rem', color: metrics.provenance.self_report_share >= 0.5 ? '#b91c1c' : '#047857' }}>
-              {Math.round(metrics.provenance.self_report_share * 100)}% self-reported (state media)
+              {provenanceNote(metrics.provenance, 'self-reported (state media)')}
             </p>
           </div>
         )}

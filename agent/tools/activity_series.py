@@ -85,8 +85,8 @@ class ActivitySeriesTool(Tool):
                         SELECT date_trunc('month', d.date)::date AS month,
                                count(DISTINCT d.doc_id) AS raw_docs,
                                count(DISTINCT d.doc_id) FILTER
-                                 (WHERE d.source_geofocus IS NULL
-                                    OR d.source_geofocus NOT ILIKE '%' || :init || '%') AS third_docs
+                                 (WHERE NULLIF(btrim(d.source_geofocus), '')
+                                        NOT ILIKE '%' || :init || '%') AS third_docs
                         FROM documents d
                         JOIN initiating_countries ic ON ic.doc_id = d.doc_id
                         JOIN recipient_countries  rc ON rc.doc_id = d.doc_id
@@ -145,7 +145,7 @@ class ActivitySeriesTool(Tool):
                 "changepoints": changepoints,
                 "basis": basis,
                 "note": "third_party_docs is the trustworthy intensity signal; "
-                        "raw_docs includes the initiator's own media.",
+                        "raw_docs includes the initiator's own media and outlets with no recorded focus.",
             },
             summary=(
                 f"activity_series {target}: {len(series)} months, "

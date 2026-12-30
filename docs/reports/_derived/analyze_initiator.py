@@ -43,7 +43,7 @@ def main():
     # --- subcategory pareto (corroborated docs) ----------------------------
     sub = rpt.df("""
         SELECT sc.subcategory,
-               count(DISTINCT d.doc_id) FILTER (WHERE NOT (d.source_geofocus ILIKE '%'||:i||'%')) docs
+               count(DISTINCT d.doc_id) FILTER (WHERE NOT (NULLIF(btrim(d.source_geofocus), '') ILIKE '%'||:i||'%')) docs
         FROM documents d
         JOIN initiating_countries ic ON d.doc_id=ic.doc_id
         JOIN recipient_countries rc ON d.doc_id=rc.doc_id
@@ -132,12 +132,16 @@ def main():
     # rows would count a multi-recipient doc once per recipient and inflate it)
     pr = rpt.df("""
         SELECT count(DISTINCT doc_id) raw,
-               count(DISTINCT doc_id) FILTER (WHERE NOT self_reported) third_party
+               count(DISTINCT doc_id) FILTER (WHERE NOT self_reported) third_party,
+               count(DISTINCT doc_id) FILTER (WHERE self_reported) self_reported,
+               count(DISTINCT doc_id) FILTER (WHERE self_reported IS NULL) unknown
         FROM analytics.report_base WHERE initiating_country=:i
     """, i=i).iloc[0]
     stats["provenance_headline"] = {
         "raw": int(pr["raw"]), "third_party": int(pr["third_party"]),
-        "self_report_share": round(1 - pr["third_party"]/max(pr["raw"], 1), 3)}
+        "unknown": int(pr["unknown"]),
+        "self_report_share": round(float(pr["self_reported"])/max(pr["raw"], 1), 3),
+        "unknown_share": round(float(pr["unknown"])/max(pr["raw"], 1), 3)}
 
     (OUT / "stats.json").write_text(json.dumps(stats, indent=2, default=str), encoding="utf-8")
     print(f"[{i}] stats.json + 8 charts written to {OUT}")

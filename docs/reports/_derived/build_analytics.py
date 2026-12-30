@@ -29,7 +29,9 @@ def build(session):
 
     # --- report_base: the scoped, flattened fact table -----------------------
     # Grain: one row per (doc, initiating_country, recipient_country, category).
-    # Provenance: self_reported = the source's geo-focus is the initiator itself.
+    # Provenance: self_reported = the source's geo-focus is the initiator itself. It is NULL when
+    # no focus is recorded: such a document is neither self-reported nor third-party, and is
+    # counted by itself as unknown. Never work out a self-report share as 1 - third_party / raw.
     session.execute(text("DROP TABLE IF EXISTS analytics.report_base CASCADE"))
     session.execute(text(f"""
         CREATE TABLE analytics.report_base AS
@@ -42,7 +44,7 @@ def build(session):
             c.category,
             d.source_name,
             d.source_geofocus,
-            (d.source_geofocus ILIKE '%' || ic.initiating_country || '%') AS self_reported,
+            (NULLIF(btrim(d.source_geofocus), '') ILIKE '%' || ic.initiating_country || '%') AS self_reported,
             (d.source_geofocus ILIKE '%' || rc.recipient_country || '%')  AS recipient_focused
         FROM documents d
         JOIN initiating_countries ic ON d.doc_id = ic.doc_id
@@ -72,6 +74,7 @@ def build(session):
             count(DISTINCT doc_id)                                          AS raw_docs,
             count(DISTINCT doc_id) FILTER (WHERE self_reported)             AS self_reported_docs,
             count(DISTINCT doc_id) FILTER (WHERE NOT self_reported)         AS third_party_docs,
+            count(DISTINCT doc_id) FILTER (WHERE self_reported IS NULL)     AS unknown_docs,
             count(DISTINCT doc_id) FILTER (WHERE recipient_focused)         AS recipient_focused_docs,
             count(DISTINCT source_name)                                     AS distinct_sources,
             round( (count(DISTINCT doc_id) FILTER (WHERE self_reported))::numeric
@@ -94,6 +97,7 @@ def build(session):
                sum(raw_docs)            AS raw_docs,
                sum(third_party_docs)    AS third_party_docs,
                sum(self_reported_docs)  AS self_reported_docs,
+               sum(unknown_docs)        AS unknown_docs,
                sum(distinct_sources)    AS distinct_sources
         FROM analytics.provenance_intensity
         GROUP BY 1,2,3,4
@@ -110,9 +114,10 @@ def report(session):
     for r in q("""SELECT initiating_country,
                          sum(raw_docs) raw,
                          sum(third_party_docs) third_party,
+                         sum(unknown_docs) unknown,
                          round(avg(self_report_share),3) avg_self_share
                   FROM analytics.provenance_intensity GROUP BY 1 ORDER BY raw DESC"""):
-        print(f"  {r[0]:<8} raw={r[1]:>7,}  third_party={r[2]:>7,}  avg_self_share={r[3]}")
+        print(f"  {r[0]:<8} raw={r[1]:>7,}  third_party={r[2]:>7,}  unknown={r[3]:>7,}  avg_self_share={r[4]}")
 
 
 if __name__ == "__main__":

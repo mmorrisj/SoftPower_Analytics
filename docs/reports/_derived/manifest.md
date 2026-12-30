@@ -95,7 +95,7 @@ recommendation**. DDL is migration-ready — lift into `alembic/versions/` to pr
 ## 2. `analytics.provenance_intensity`  — 5,361 rows
 - **Grain:** (initiating_country, recipient_country, category, month).
 - **Purpose:** the **bias-corrected backbone metric** — raw_docs, self_reported_docs,
-  third_party_docs, recipient_focused_docs, distinct_sources, self_report_share,
+  third_party_docs, unknown_docs, recipient_focused_docs, distinct_sources, self_report_share,
   normalized_intensity (= third_party_docs). Replaces the app's raw, provenance-blind counts.
 - **Threads:** all (esp. 1 & 2).
 - **DDL:** `build_analytics.py` — `CREATE TABLE … AS SELECT … count(DISTINCT doc_id) FILTER (WHERE
@@ -226,7 +226,7 @@ analysis window now ends 2026-06-30 exclusive so June 2026 is the last *full* mo
 - **Grain:** one row per canonical event (named initiative), MENA-scoped, 4 initiators.
 - **Purpose:** shifts the unit of analysis from documents to INITIATIVES. Per event: span,
   material_score, linked_docs (via `daily_event_mentions.doc_ids`), distinct_sources,
-  self_docs/third_docs and `corroboration_share` — the per-initiative provenance gate.
+  self_docs/third_docs/unknown_docs and `corroboration_share` — the per-initiative provenance gate.
   3,601 events pass the report's gate (share ≥0.5 AND sources ≥3).
 - **DDL:** `build_theater.py::build_initiative_ledger()` — canonical_events × unnested
   daily_event_mentions × documents, plus jsonb-key MENA recipient extraction via recipient_alias.

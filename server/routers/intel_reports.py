@@ -191,12 +191,14 @@ class EvidenceDocument(BaseModel):
     title: Optional[str]
     snippet: Optional[str]
     self_reported: bool
+    source_unknown: bool
 
 
 class EvidenceSource(BaseModel):
     source_name: str
     docs: int
     self_reported: bool
+    source_unknown: bool
 
 
 class EvidenceResponse(BaseModel):
@@ -211,6 +213,7 @@ class EvidenceResponse(BaseModel):
     top_recipients: list[str]
     total_docs: int
     third_party_docs: int
+    unknown_docs: int
     distinct_sources: int
     sources: list[EvidenceSource]
     documents: list[EvidenceDocument]
@@ -280,7 +283,8 @@ def get_intel_evidence(
         docs = s.execute(text("""
             SELECT DISTINCT d.doc_id, d.date, d.source_name, d.title,
                    left(d.distilled_text, 320) AS snippet,
-                   (d.source_geofocus ILIKE '%' || :init || '%') AS self_reported
+                   coalesce(d.source_geofocus ILIKE '%' || :init || '%', false) AS self_reported,
+                   (NULLIF(btrim(d.source_geofocus), '') IS NULL) AS source_unknown
             FROM daily_event_mentions dem
             CROSS JOIN LATERAL unnest(dem.doc_ids) AS u(doc_id)
             JOIN documents d ON d.doc_id = u.doc_id
@@ -291,9 +295,10 @@ def get_intel_evidence(
         source_counts: dict[str, dict] = {}
         for d in docs:
             key = d.source_name or "(unknown)"
-            entry = source_counts.setdefault(key, {"docs": 0, "self": False})
+            entry = source_counts.setdefault(key, {"docs": 0, "self": False, "unknown": True})
             entry["docs"] += 1
-            entry["self"] = entry["self"] or bool(d.self_reported)
+            entry["self"] = entry["self"] or d.self_reported
+            entry["unknown"] = entry["unknown"] and d.source_unknown
 
         recipients = ev.primary_recipients or {}
         top_recipients = [k for k, _ in sorted(recipients.items(), key=lambda x: -x[1])[:6]] \
@@ -310,17 +315,19 @@ def get_intel_evidence(
             last_mention_date=str(ev.last_mention_date) if ev.last_mention_date else None,
             top_recipients=top_recipients,
             total_docs=len(docs),
-            third_party_docs=sum(1 for d in docs if not d.self_reported),
+            third_party_docs=sum(1 for d in docs if not d.self_reported and not d.source_unknown),
+            unknown_docs=sum(1 for d in docs if d.source_unknown),
             distinct_sources=len(source_counts),
             sources=[
-                EvidenceSource(source_name=k, docs=v["docs"], self_reported=v["self"])
+                EvidenceSource(source_name=k, docs=v["docs"], self_reported=v["self"],
+                               source_unknown=v["unknown"])
                 for k, v in sorted(source_counts.items(), key=lambda x: -x[1]["docs"])[:15]
             ],
             documents=[
                 EvidenceDocument(
                     doc_id=str(d.doc_id), date=str(d.date) if d.date else None,
                     source_name=d.source_name, title=d.title, snippet=d.snippet,
-                    self_reported=bool(d.self_reported),
+                    self_reported=d.self_reported, source_unknown=d.source_unknown,
                 ) for d in docs[:60]
             ],
         )

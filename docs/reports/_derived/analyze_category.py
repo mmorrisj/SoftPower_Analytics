@@ -72,7 +72,7 @@ def main():
                 JOIN subcategories sc ON d.doc_id=sc.doc_id JOIN analytics.subcat_clean scc ON scc.raw_label=sc.subcategory
                 WHERE ic.initiating_country=:a AND c.category=:c AND ic.initiating_country<>rc.recipient_country
                 AND d.date>='2024-08-01' AND scc.clean_label IN :subs
-                AND NOT (d.source_geofocus ILIKE '%'||:a||'%') GROUP BY 1"""
+                AND NOT (NULLIF(btrim(d.source_geofocus), '') ILIKE '%'||:a||'%') GROUP BY 1"""
         df = rpt.df(sql, a=actor, c=CAT, subs=ECON_SUBS)
         return df.set_index("inst")["n"]
     mixes = {a: mix(a, us=(a == "United States")) for a in ACTORS}

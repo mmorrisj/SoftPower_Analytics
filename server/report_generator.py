@@ -25,6 +25,7 @@ from sqlalchemy.orm import Session
 from shared.database.database import get_session
 from shared.utils.utils import Config, gai
 from shared.utils.citation_utils import build_hyperlink
+from shared.utils.provenance import is_third_party, is_unknown, provenance_summary
 from shared.models.models import (
     Document, Category, Subcategory,
     InitiatingCountry, RecipientCountry
@@ -634,21 +635,23 @@ def compute_metrics(
 
     total_documents = doc_query.scalar() or 0
 
-    # Provenance: "corroborated" = coverage NOT from the initiator's own state media
-    # (source_geofocus not naming the initiator) — the bias correction separating genuine
-    # third-party traction from state-media narrative projection.
-    corr = func.coalesce(Document.source_geofocus, '').notilike(f'%{country}%')
-    corr_q = session.query(func.count(func.distinct(Document.doc_id))).join(
+    # Provenance: "corroborated" = coverage from an identified outlet that is not the
+    # initiator's own media — the bias correction separating genuine third-party traction from
+    # state-media narrative projection. Outlets with no recorded focus are counted as unknown.
+    corr = is_third_party(Document.source_geofocus, country)
+    corr_q = session.query(
+        func.count(func.distinct(Document.doc_id)).filter(corr),
+        func.count(func.distinct(Document.doc_id)).filter(is_unknown(Document.source_geofocus)),
+    ).select_from(Document).join(
         InitiatingCountry, InitiatingCountry.doc_id == Document.doc_id
     )
     if recipient:
         corr_q = corr_q.join(
             RecipientCountry, RecipientCountry.doc_id == Document.doc_id
-        ).filter(RecipientCountry.recipient_country == recipient, *base_filters, corr)
+        ).filter(RecipientCountry.recipient_country == recipient, *base_filters)
     else:
-        corr_q = corr_q.filter(*base_filters, corr)
-    corroborated_documents = corr_q.scalar() or 0
-    self_report_share = round(1 - corroborated_documents / total_documents, 3) if total_documents else 0.0
+        corr_q = corr_q.filter(*base_filters)
+    corroborated_documents, unknown_documents = corr_q.one()
 
     # Total events
     total_events = sum(len(events) for events in events_by_category.values())
@@ -736,11 +739,7 @@ def compute_metrics(
     return {
         'total_documents': total_documents,
         'total_events': total_events,
-        'provenance': {
-            'total_documents': total_documents,
-            'corroborated_documents': corroborated_documents,
-            'self_report_share': self_report_share,
-        },
+        'provenance': provenance_summary(total_documents, corroborated_documents, unknown_documents),
         'category_distribution': [
             {'category': row.category, 'count': row.count,
              'corroborated': int(row.corroborated or 0)}

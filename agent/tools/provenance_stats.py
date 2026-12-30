@@ -2,7 +2,7 @@
 
 THE bias-control tool: splits media volume into self-reported (the
 initiator's own media ecosystem, via source_geofocus) vs third-party
-coverage. Prefers the precomputed analytics.provenance_intensity table;
+coverage, with outlets that have no recorded focus reported separately as unknown. Prefers the precomputed analytics.provenance_intensity table;
 falls back to computing directly from the raw tables when the analytics
 schema is not built.
 """
@@ -22,7 +22,8 @@ class ProvenanceStatsTool(Tool):
     description = (
         "Bias control: split media volume for an initiating country (optionally "
         "toward one recipient) into self-reported (initiator's own media) vs "
-        "third-party coverage, with per-category breakdown. Use this before "
+        "third-party coverage, plus coverage from outlets with no recorded focus "
+        "(unknown, never counted as corroboration), with per-category breakdown. Use this before "
         "quoting any raw volume number — raw counts measure media attention, "
         "not activity, and the corpus over-indexes on Iranian state media."
     )
@@ -84,8 +85,8 @@ class ProvenanceStatsTool(Tool):
                                count(DISTINCT d.doc_id) FILTER
                                  (WHERE d.source_geofocus ILIKE '%' || :init || '%') AS self_docs,
                                count(DISTINCT d.doc_id) FILTER
-                                 (WHERE d.source_geofocus IS NULL
-                                    OR d.source_geofocus NOT ILIKE '%' || :init || '%') AS third_docs
+                                 (WHERE NULLIF(btrim(d.source_geofocus), '')
+                                        NOT ILIKE '%' || :init || '%') AS third_docs
                         FROM documents d
                         JOIN initiating_countries ic ON ic.doc_id = d.doc_id
                         JOIN recipient_countries  rc ON rc.doc_id = d.doc_id
@@ -110,17 +111,22 @@ class ProvenanceStatsTool(Tool):
                 "raw_docs": int(r["raw_docs"] or 0),
                 "self_reported_docs": int(r["self_docs"] or 0),
                 "third_party_docs": int(r["third_docs"] or 0),
+                # What is neither: outlets with no recorded focus. Worked out here so that it
+                # holds for analytics tables built before they had an unknown_docs column.
+                "unknown_docs": int(r["raw_docs"] or 0) - int(r["self_docs"] or 0) - int(r["third_docs"] or 0),
             }
             for r in rows
         ]
         raw = sum(r["raw_docs"] for r in by_category)
         self_docs = sum(r["self_reported_docs"] for r in by_category)
         third = sum(r["third_party_docs"] for r in by_category)
+        unknown = sum(r["unknown_docs"] for r in by_category)
 
         caveat = (
             "self_report_share is a valid narrative-projection signal only for Iran "
             "(and weakly China); Russia/Turkey have no domestic outlets in the corpus, "
-            "so for them third_party_docs is simply the intensity measure."
+            "so for them third_party_docs is simply the intensity measure. unknown_docs come from "
+            "outlets with no recorded focus: say so, and count them for neither side."
         )
         data = {
             "initiating_country": initiator,
@@ -129,7 +135,9 @@ class ProvenanceStatsTool(Tool):
             "raw_docs": raw,
             "self_reported_docs": self_docs,
             "third_party_docs": third,
+            "unknown_docs": unknown,
             "self_report_share": round(self_docs / raw, 3) if raw else None,
+            "unknown_share": round(unknown / raw, 3) if raw else None,
             "by_category": by_category,
             "basis": "analytics.provenance_intensity" if use_analytics
                      else "computed from raw tables (analytics schema not built)",
@@ -141,7 +149,7 @@ class ProvenanceStatsTool(Tool):
             data=data,
             summary=(
                 f"provenance_stats {target}: raw={raw:,} third-party={third:,} "
-                f"({(self_docs / raw * 100):.0f}% self-reported)" if raw else
+                f"({(self_docs / raw * 100):.0f}% self-reported, {(unknown / raw * 100):.0f}% unknown)" if raw else
                 f"provenance_stats {target}: no documents in scope"
             ),
         )
