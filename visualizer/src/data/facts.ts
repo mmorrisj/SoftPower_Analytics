@@ -20,6 +20,7 @@ const THEATER = 'docs/reports/mena_theater/report.md';
 const RECIPIENTS = 'docs/reports/by_recipient/README.md';
 const MANIFEST = 'docs/reports/_derived/manifest.md';
 const AGENT = 'agent/README.md';
+const FINDINGS = 'evals/FINDINGS.md';
 
 const paper = (value: string, find?: string): Fact => ({ value, find, source: PAPER, asOf: 'White paper v6.1' });
 const reports = (value: string, find?: string): Fact => ({ value, find, source: REPORTS, asOf: 'Reports, window to 2026-08-31' });
@@ -28,6 +29,7 @@ const china = (value: string, find?: string): Fact => ({ value, find, source: CH
 
 const theater = (value: string, find?: string): Fact => ({ value, find, source: THEATER, asOf: 'Theater report, window to 2026-08-31' });
 const manifest = (value: string, find?: string): Fact => ({ value, find, source: MANIFEST, asOf: 'Refresh log' });
+const check = (value: string, find?: string): Fact => ({ value, find, source: FINDINGS, asOf: 'Evaluation, July 2026' });
 
 export const facts = {
   // Scale of the corpus and what is derived from it.
@@ -92,6 +94,19 @@ export const facts = {
   iranOutlets: reports('82', '82 Iran-geofocus outlets'),
   windowStart: reports('2024-08-01', '2024-08-01 to 2026-08-31'),
   windowEnd: reports('2026-08-31', '2024-08-01 to 2026-08-31'),
+  // The pipeline's checks on itself, July 2026.
+  checkSalience: check('75/75', 'positive-salience stability 75/75'),
+  checkCategory: check('0.87', 'category F1 0.87'),
+  checkCitations: check('100%', 'citation validity 100%'),
+  checkRefusals: check('2/2', 'out-of-corpus refusal 2/2'),
+  checkEvidence: check('0.15', 'event-evidence recall@50 only 0.15'),
+  checkEvidenceDepth: check('50', 'Event-evidence recall@50 = 0.15'),
+  checkGrounded: check('0.69', 'groundedness mean 0.69'),
+  checkClaims: check('40%', 'claim citation coverage 40% (<60% threshold)'),
+  checkClaimsNeeded: check('60%', 'claim citation coverage 40% (<60% threshold)'),
+  checkInvented: check('2', '2 hallucinated-citation attempts'),
+  coveredBefore: check('23%', '(was 9,484 covering 23%)'),
+  coveredAfter: check('100%', 'masters covering 100% of clustered'),
   // The case: King Abdullah II's state visit to Beijing.
   caseMonth: china('August 2026', 'August 2026 (now in-window)'),
   agreements: china('24', '24 reported bilateral agreements'),
@@ -111,6 +126,7 @@ export const AS_OF: Readonly<Record<string, string>> = {
   [REPORTS]: 'window to 2026-08-31',
   [CHINA]: 'window to 2026-08-31',
   [THEATER]: 'window to 2026-08-31',
+  [FINDINGS]: 'tests run in July 2026',
 };
 
 export type FactId = keyof typeof facts;
