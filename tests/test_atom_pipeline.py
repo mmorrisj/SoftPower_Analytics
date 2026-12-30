@@ -205,7 +205,11 @@ def test_process_atom_csv_end_to_end(monkeypatch, csv_file, tmp_path):
 
     saved = json.loads(open(results_path).read())
     assert saved["A1"]["event-name"].startswith("China-Egypt")
-    assert saved["A2"] == {"salience-bool": False}
+    rejected = saved["A2"]
+    assert rejected["salience-bool"] is False
+    assert rejected["rejected-by"] == "salience gate"
+    assert rejected["rejected-model"] == "gpt-5"
+    assert rejected["title"] and rejected["excerpt"]
 
 
 def test_process_atom_csv_resumes_from_results(monkeypatch, csv_file, tmp_path):

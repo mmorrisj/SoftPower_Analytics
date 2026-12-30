@@ -188,5 +188,10 @@ analyst-ready), and it localizes the quality work: the sourcing_claims stage
 - Re-extraction agreement measures stability, not accuracy; original ran on
   raw title+body which is not persisted.
 - LLM-judged metrics use the same model family as the system under test.
-- Salience-control sets are tiny (5 neg / 2 pos) — directional only.
+- Salience-control sets are tiny (5 neg / 2 pos) — directional only. In this run
+  each control's text also began with its name (`neg_sports`, `pos_infra`), which
+  hinted at the answer. Fixed in December 2026; treat the gate-control results
+  as void until the next run.
+- The re-extraction and gate probes called GPT-4o mini. Ingestion now uses GPT-5
+  for the gate and GPT-5 nano for extraction, so they need another run.
 - Single-scope report-stage run (China–Egypt H1-2025).
