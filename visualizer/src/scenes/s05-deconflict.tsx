@@ -28,7 +28,7 @@ function Extras({ t }: { t: number }) {
       <Segment from={lookAlikeLine.from} to={lookAlikeLine.to} opacity={before * 0.8} />
       <ExampleLabel at={lookAlikeSpot} opacity={before} item={clusterNames.lookAlike} />
       <ExampleLabel at={splitSpot} opacity={apart} item={clusterNames.lookAlike} />
-      <Label at={[MERGED.at[0] + 2.6, MERGED.at[1] + 0.1, c[2]]} opacity={shown(t, 2, SPLIT_AT)} tone="strong">
+      <Label at={[MERGED.at[0] + 2.6, MERGED.at[1] + 0.1, c[2]]} opacity={shown(t, 2, SPLIT_AT)} tone="strong" keepInView>
         same event, or two?
       </Label>
       <ExampleLabel at={[c[0] + 0.1, c[1] + 1.55, c[2]]} opacity={shown(t, NAMED_AT + 0.8)} tone="case" item={clusterNames.canonical} prefix="one event: " />
