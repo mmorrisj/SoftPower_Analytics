@@ -35,7 +35,7 @@ function Extras({ t }: { t: number }) {
 
 export const embed: SceneScript = {
   id: 'embed',
-  number: 3,
+  number: 4,
   title: 'Embedding',
   principle: 'Each article becomes a point in a space of meaning, where articles that say similar things sit together.',
   duration: 31,
@@ -62,6 +62,7 @@ export const embed: SceneScript = {
         ],
         note: 'Positions here are an illustrative layout, not real embeddings. This picture has three dimensions; the real space has many more.',
         source: PAPER,
+        anchor: 'technology-stack',
       },
     },
     {
@@ -81,6 +82,7 @@ export const embed: SceneScript = {
           ['used for', 'grouping articles into events, linking events across days, and search'],
         ],
         source: PAPER,
+        anchor: 'technology-stack',
       },
     },
     {
@@ -95,9 +97,10 @@ export const embed: SceneScript = {
         rows: [
           ['search', 'vector similarity plus lexical hybrid search'],
           ['then', 'cross-encoder reranking'],
-          ['picked up in', 'the last scene, where the assistant answers a question'],
+          ['picked up in', 'the agent scene, where a question is answered'],
         ],
         source: PAPER,
+        anchor: 'layered-rag-context-architecture',
       },
     },
   ],

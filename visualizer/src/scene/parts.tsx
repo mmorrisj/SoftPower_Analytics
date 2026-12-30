@@ -1,12 +1,18 @@
-import { Line } from '@react-three/drei';
-import { useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
+import { lazy, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 import type { Line2 } from 'three-stdlib';
 import { TAG, type Illus } from '../data/illustrative';
 import type { Vec3 } from '../scenes/types';
 import { palette, timings } from '../theme';
 import { clamp01, easeInOut, progressAt } from '../timeline/easing';
-import { Pin } from './Pin';
 import { arcPoints, arcShown, framePoints, ringPoints, sheetPoints } from './shapes';
+
+/**
+ * The scene scripts hold the story as well as the drawing, and the front page
+ * and the text version need only the story. So the two parts that pull in the
+ * 3D libraries load on their own, with the player.
+ */
+export const Pin = lazy(() => import('./Pin'));
+const Line = lazy(() => import('./Line'));
 
 /** Shared forms the scenes draw around the documents. Each takes an opacity from 0 to 1 and draws nothing at 0. */
 
@@ -118,5 +124,66 @@ export function Sheet({ x, width, height, opacity = 1, colour = palette.edge }: 
       </mesh>
       <Line points={outline} color={colour} lineWidth={1.5} transparent opacity={opacity * 0.8} />
     </group>
+  );
+}
+
+/** A bright marker: one thing on its way through a workflow. */
+export function Marker({ at, colour = palette.caseDoc, opacity = 1 }: { at: Vec3; colour?: string; opacity?: number }) {
+  if (opacity <= 0.01) return null;
+  return (
+    <mesh position={[at[0], at[1], 0.1]}>
+      <circleGeometry args={[0.16, 24]} />
+      <meshBasicMaterial color={colour} transparent opacity={opacity} depthWrite={false} toneMapped={false} />
+    </mesh>
+  );
+}
+
+/** One stage of a workflow, as a box. Green where a language model does the work. `lit` runs from 0, not reached, to 1. */
+export function StageBox({ at, name, model = false, lit, opacity = 1 }: { at: Vec3; name: string; model?: boolean; lit: number; opacity?: number }) {
+  if (opacity <= 0.01) return null;
+  return (
+    <Pin at={at} opacity={opacity}>
+      <div className={`stage-box${model ? ' by-model' : ''}${lit > 0.5 ? ' lit' : ''}`}>{name}</div>
+    </Pin>
+  );
+}
+
+/** What a workflow produces, as a small page. */
+export function ProductCard({ at, title, where, opacity = 1 }: { at: Vec3; title: string; where: string; opacity?: number }) {
+  if (opacity <= 0.01) return null;
+  return (
+    <Pin at={at} opacity={opacity} keepInView>
+      <div className="product-card">
+        <strong>{title}</strong>
+        <span className="product-lines" aria-hidden="true" />
+        <span>{where}</span>
+      </div>
+    </Pin>
+  );
+}
+
+/** A published run of monthly figures as small bars, each drawn to scale within its own run. */
+export function MiniBars({ at, title, values, months, verdict, grow, opacity = 1, colour = palette.document }: { at: Vec3; title: string; values: readonly number[]; months: readonly string[]; verdict: string; grow: number; opacity?: number; colour?: string }) {
+  if (opacity <= 0.01) return null;
+  const tallest = Math.max(...values);
+  return (
+    <Pin at={at} opacity={opacity} keepInView>
+      <div className="mini-bars">
+        <strong>{title}</strong>
+        <div className="mini-plot">
+          {values.map((value, k) => {
+            const risen = clamp01(grow * values.length - k);
+            return (
+              <div key={months[k]}>
+                <span style={{ opacity: risen }}>{value.toLocaleString('en-US')}</span>
+                <i style={{ height: Math.max((value / tallest) * 68 * risen, 1.5), background: colour }} />
+                <small>{months[k]}</small>
+              </div>
+            );
+          })}
+        </div>
+        <em style={{ opacity: clamp01(grow * 4 - 3) }}>{verdict}</em>
+      </div>
+    </Pin>
   );
 }

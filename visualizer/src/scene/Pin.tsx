@@ -14,7 +14,7 @@ const EDGE = 8;
  * React root, because the canvas has a renderer of its own. With keepInView
  * it slides sideways rather than run off the edge of a narrow window.
  */
-export function Pin({ at, opacity = 1, keepInView = false, children }: { at: Vec3; opacity?: number; keepInView?: boolean; children: ReactNode }) {
+export default function Pin({ at, opacity = 1, keepInView = false, children }: { at: Vec3; opacity?: number; keepInView?: boolean; children: ReactNode }) {
   const host = useThree((s) => s.gl.domElement.parentElement);
   const element = useMemo(() => document.createElement('div'), []);
   const root = useRef<Root | null>(null);
@@ -22,6 +22,8 @@ export function Pin({ at, opacity = 1, keepInView = false, children }: { at: Vec
   useLayoutEffect(() => {
     if (!host) return;
     element.className = 'pin';
+    // Out of sight until the first frame has put it in its place.
+    element.style.opacity = '0';
     host.appendChild(element);
     const made = createRoot(element);
     root.current = made;

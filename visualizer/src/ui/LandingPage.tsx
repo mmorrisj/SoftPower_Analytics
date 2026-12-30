@@ -1,6 +1,9 @@
 import { say, SCOPE_NOTE } from '../data/facts';
 import { scenes } from '../scenes';
+import { warmPlayer } from './loadPlayer';
 import { REPOSITORY } from './TechPanel';
+
+const MINUTES = Math.round(scenes.reduce((sum, scene) => sum + scene.duration, 0) / 60);
 
 /** The front page: what this is, where to start, and every scene by name. It is plain HTML, so it works everywhere. */
 export function LandingPage() {
@@ -13,12 +16,13 @@ export function LandingPage() {
         actually runs.
       </p>
       <p className="actions">
-        <a className="button" href="?scene=1">
+        <a className="button" href="?scene=1" onPointerEnter={warmPlayer} onFocus={warmPlayer}>
           Start the walkthrough
         </a>
         <a className="link" href="?text=1">
           Read it as text
         </a>
+        <span className="length">About {MINUTES} minutes, and you can stop anywhere.</span>
       </p>
       <ol className="cards">
         {scenes.map((scene) => (
@@ -42,7 +46,7 @@ export function LandingPage() {
           To run a refresh, follow the <a href={`${REPOSITORY}docs/PIPELINE_REFRESH_RUNBOOK.md`}>pipeline refresh runbook</a>, which has the full stage order.
         </p>
         <p className="scope">{SCOPE_NOTE}</p>
-        <p className="keys">In the walkthrough: space plays and pauses, and the left and right arrow keys move between steps.</p>
+        <p className="keys">In the walkthrough: space plays and pauses, and the left and right arrow keys move between steps. Options has a slower speed, and a pause after each step.</p>
       </section>
     </main>
   );

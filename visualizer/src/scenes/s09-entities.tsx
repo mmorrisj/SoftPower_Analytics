@@ -8,7 +8,8 @@ import type { SceneScript, Vec3 } from './types';
 
 const LINKS_AT = 11;
 const labelSpot = (node: Vec3): Vec3 => [node[0], node[1] + (node[1] > 0 ? 1.25 : -1.25), node[2]];
-const midpoint = (a: Vec3, b: Vec3): Vec3 => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0];
+/** Halfway along a link: above a level line, and on an upright one. */
+const linkSpot = (a: Vec3, b: Vec3): Vec3 => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + (a[1] === b[1] ? 0.32 : 0), 0];
 
 function Extras({ t }: { t: number }) {
   return (
@@ -21,20 +22,22 @@ function Extras({ t }: { t: number }) {
             <Label at={labelSpot(ENTITY_NODES[index])} opacity={visible} tone="entity">
               {entity.name}
               <span className="label-sub">{entity.type.toLowerCase()}</span>
-              <span className="label-tag">{TAG}</span>
             </Label>
           </group>
         );
       })}
+      {/* One tag for the whole diagram: every name and link in it is an example. */}
+      <Label at={[0, 0.2, 0]} opacity={shown(t, 2.5)}>
+        <span className="label-tag">{TAG}</span>
+      </Label>
       {relationships.map((link, index) => {
         const visible = shown(t, LINKS_AT + 1 + index * 0.7);
         const typed = link.type !== 'co_occurrence';
         return (
           <group key={index}>
             <Segment from={ENTITY_NODES[link.from]} to={ENTITY_NODES[link.to]} colour={palette.entity} opacity={visible * (typed ? 0.9 : 0.45)} width={typed ? 2 : 1} dashed={!typed} />
-            <Label at={midpoint(ENTITY_NODES[link.from], ENTITY_NODES[link.to])} opacity={visible} tone={typed ? 'plain' : 'muted'}>
+            <Label at={linkSpot(ENTITY_NODES[link.from], ENTITY_NODES[link.to])} opacity={visible} tone={typed ? 'plain' : 'muted'}>
               {link.type}
-              {typed && <span className="label-tag">{TAG}</span>}
             </Label>
           </group>
         );
@@ -48,7 +51,7 @@ const subjects: Vec3[] = [labelSpot(ENTITY_NODES[0]), labelSpot(ENTITY_NODES[2])
 
 export const entitiesScene: SceneScript = {
   id: 'entities',
-  number: 8,
+  number: 9,
   title: 'Entities and relationships',
   principle: 'The same articles say who was involved. People and organisations are resolved and connected into a network.',
   duration: 32,
@@ -70,6 +73,7 @@ export const entitiesScene: SceneScript = {
           ['scale', `${say('entities')} resolved entities`],
         ],
         source: PAPER,
+        anchor: 'entity-and-relationship-extraction',
       },
     },
     {
@@ -88,6 +92,7 @@ export const entitiesScene: SceneScript = {
         ],
         example: relationshipExample,
         source: PAPER,
+        anchor: 'relationship-building-stage-3',
       },
     },
     {
@@ -104,6 +109,7 @@ export const entitiesScene: SceneScript = {
           ['in the app', 'entity profiles and network views'],
         ],
         source: PAPER,
+        anchor: 'database-schema-1',
       },
     },
   ],

@@ -13,13 +13,15 @@ const first = days[0];
 const last = days[days.length - 1];
 const AXIS_Y = -4.3;
 const LINK_AT = 11;
+const MERGE_AT = 22;
 const DAYS_SHOWN = 14;
 const ticks = Array.from({ length: DAYS_SHOWN }, (_, day) => day);
 /** The three phases read left to right above the row, under one tag. */
 const phaseSpot: Vec3 = [dayX((first + last) / 2), y + 0.9, 0];
 
 function Extras({ t }: { t: number }) {
-  const axis = shown(t, 1.5);
+  // The last step moves in close, past the ends of the axis.
+  const axis = shown(t, 1.5, MERGE_AT);
   return (
     <>
       <Segment from={[dayX(0) - 0.4, AXIS_Y, 0]} to={[dayX(DAYS_SHOWN - 1) + 0.4, AXIS_Y, 0]} opacity={axis * 0.6} />
@@ -55,7 +57,7 @@ function Extras({ t }: { t: number }) {
 
 export const link: SceneScript = {
   id: 'link',
-  number: 6,
+  number: 7,
   title: 'Linking across days',
   principle: 'A visit is announced, happens and is followed up. That is one event over many days, not a new event each day.',
   duration: 33,
@@ -81,6 +83,7 @@ export const link: SceneScript = {
           ['compares', "every pair of a country's event embeddings, across all dates"],
         ],
         source: PAPER,
+        anchor: 'step-5-cross-temporal-consolidation-stage-2a',
       },
     },
     {
@@ -101,11 +104,12 @@ export const link: SceneScript = {
           ['validation', 'llm_deconflict_canonical_events.py confirms the group, picks the best name, splits wrong merges'],
         ],
         source: PAPER,
+        anchor: 'step-5-cross-temporal-consolidation-stage-2a',
       },
     },
     {
       id: 'merge',
-      at: 22,
+      at: MERGE_AT,
       caption: 'Mentions are merged onto the master. The visit is now one event spanning many days, still tied to every article behind it.',
       camera: front(11.5, dayX((first + last) / 2), y + 0.2),
       layout: 'linked',
@@ -121,6 +125,7 @@ export const link: SceneScript = {
           ['result', `${say('events')} canonical events from ${say('documents')} documents`],
         ],
         source: PAPER,
+        anchor: 'step-7-daily-mention-merging-stage-2c',
       },
     },
   ],

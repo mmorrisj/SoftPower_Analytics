@@ -124,12 +124,16 @@ Bump the window constants (`_derived/build_analytics.py` END, `build_us.py` inli
 `build_theater.py` END + month range, `analyze_theater.py` captions + two ranges,
 `gen_recipient_reports.py` header) → run `build_analytics`, `build_us`, `build_subcat_clean`,
 `build_theater`, `build_entities` → `analyze_theater`, `analyze_initiator` ×4, `analyze_us`,
-`analyze_category` ×3, `analyze_recipient` ×17, `gen_recipient_reports` → review prose against
-the new numbers (**cite distinct-document figures from stats.json — never sum
+`analyze_category` ×3, `analyze_recipient` ×17, `gen_recipient_reports` → Claude Fable
+reviews the prose against the new numbers (**cite distinct-document figures from stats.json — never sum
 `provenance_intensity` across category cells, that double-counts multi-category docs**) →
 update `INSIGHT_REPORT_PROMPT.md` Part F/I inventory + `manifest.md` note → update the figures the
 walkthrough site quotes in `visualizer/src/data/facts.ts` (`cd visualizer && npm test` names each
 one that no longer matches the reports) → commit.
+
+Before quoting self-report shares, run `python services/pipeline/diagnostics/provenance_audit.py`.
+It splits what the reports set aside into the actor's own outlets and articles with no recorded
+outlet focus, and prints how many documents are left at each stage of the corpus.
 
 ## 9. Ship
 Refresh base-image digest pins (`docker pull` + inspect), bump version refs, release via

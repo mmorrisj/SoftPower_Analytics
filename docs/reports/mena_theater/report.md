@@ -130,7 +130,7 @@ every China/Russia/Turkey relationship sits above 0.69. The y-axis is the honest
 for everything that follows. (High confidence; n=63 relationships ≥200 docs.)*
 
 ![Corroborated leaderboard](assets/02_corroborated_leaderboard.png)
-*Fig 2 — On the corroborated basis the ranking inverts: Turkey 59,562 > China 46,003 > Russia
+*Fig 2 — On the corroborated basis Iran falls from first to last: Turkey 59,562 > China 46,003 > Russia
 41,396 > Iran 21,721. Iran's raw lead (144K) is 85% self-reported.*
 
 ![Initiative gate](assets/03_initiative_gate.png)

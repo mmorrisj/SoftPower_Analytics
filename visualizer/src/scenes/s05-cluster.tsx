@@ -1,6 +1,6 @@
 import { say } from '../data/facts';
 import { clusterNames } from '../data/illustrative';
-import { ExampleLabel, ExampleList, Label, Ring, shown } from '../scene/parts';
+import { ExampleLabel, ExampleList, Label, Ring, Segment, shown } from '../scene/parts';
 import { centres, corpus, front, PAPER, SPLIT_DAY, view } from './shared';
 import type { SceneScript, Vec3 } from './types';
 
@@ -22,7 +22,9 @@ export const nameSpots: Vec3[] = [
   [c[0] - 0.25, c[1] + 1.85, c[2]],
   [c[0] - 0.25, c[1] + 1.35, c[2]],
 ];
-export const lookAlikeSpot: Vec3 = [m[0] + 0.5, m[1] - 1.35, c[2]];
+/** Below the ring and clear of the cluster to its right, with a line up to the dots it names. */
+export const lookAlikeSpot: Vec3 = [MERGED.at[0] - 0.2, MERGED.at[1] - 2.1, c[2]];
+export const lookAlikeLine = { from: [lookAlikeSpot[0] + 0.2, lookAlikeSpot[1] + 0.28, c[2]] as Vec3, to: [m[0], m[1] - 0.3, c[2]] as Vec3 };
 
 function Extras({ t }: { t: number }) {
   const rings = shown(t, 12.5);
@@ -36,10 +38,11 @@ function Extras({ t }: { t: number }) {
         <Ring key={index} at={at} radius={0.55} opacity={rings * 0.6} />
       ))}
       <Ring at={MERGED.at} radius={MERGED.radius} opacity={rings} width={2} />
-      <Label at={[MERGED.at[0], MERGED.at[1] - MERGED.radius - 0.4, c[2]]} opacity={shown(t, 13, 20.5)} tone="event">
+      <Label at={[MERGED.at[0], MERGED.at[1] - MERGED.radius - 0.4, c[2]]} opacity={shown(t, 13, 21)} tone="event">
         one cluster
       </Label>
       <ExampleList at={nameSpots[1]} tone="case" items={clusterNames.same} opacities={clusterNames.same.map((_, index) => shown(t, 21.5 + index * 0.5))} />
+      <Segment from={lookAlikeLine.from} to={lookAlikeLine.to} opacity={names * 0.8} />
       <ExampleLabel at={lookAlikeSpot} opacity={names} item={clusterNames.lookAlike} />
     </>
   );
@@ -47,7 +50,7 @@ function Extras({ t }: { t: number }) {
 
 export const cluster: SceneScript = {
   id: 'cluster',
-  number: 4,
+  number: 5,
   title: 'Daily clustering',
   principle: 'Many articles about one thing on one day are one event, not many.',
   duration: 32,
@@ -71,6 +74,7 @@ export const cluster: SceneScript = {
           ['input', 'the event name of each article, embedded'],
         ],
         source: PAPER,
+        anchor: 'step-3-daily-event-clustering-stage-1a',
       },
     },
     {
@@ -93,6 +97,7 @@ export const cluster: SceneScript = {
         ],
         note: 'By design this step never links one day to another. That comes two scenes on.',
         source: PAPER,
+        anchor: 'step-3-daily-event-clustering-stage-1a',
       },
     },
     {
@@ -111,6 +116,7 @@ export const cluster: SceneScript = {
           ['what catches it', 'the next step, where a language model checks every cluster'],
         ],
         source: PAPER,
+        anchor: 'step-4-llm-cluster-deconfliction-stage-1b',
       },
     },
   ],

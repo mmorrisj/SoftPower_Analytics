@@ -1,7 +1,7 @@
 import { say } from '../data/facts';
-import { score } from '../data/illustrative';
+import { score, scoreShort } from '../data/illustrative';
 import { SCORED, scoreY } from '../field/layouts';
-import { Label, Ring, Segment, shown } from '../scene/parts';
+import { ExampleLabel, Label, Ring, Segment, shown } from '../scene/parts';
 import { palette } from '../theme';
 import { CASE_EVENT, caseEvent, CHINA, front, PAPER, places } from './shared';
 import type { SceneScript, Vec3 } from './types';
@@ -15,6 +15,7 @@ const BANDS = [
   { from: 7, name: 'major' },
   { from: 9, name: 'strategic' },
 ];
+const CASE_AT = 20;
 const LEFT = -7.2;
 const RIGHT = SCORED.right + 0.5;
 
@@ -34,9 +35,10 @@ function Extras({ t }: { t: number }) {
         higher = more material; each cluster of dots is one event
       </Label>
       <Ring at={at} radius={0.5} colour={palette.caseDoc} opacity={shown(t, 12)} width={2} />
-      <Label at={[at[0], at[1] + 0.85, 0]} opacity={shown(t, 12)} tone="case">
+      <Label at={[at[0], at[1] + 0.85, 0]} opacity={shown(t, 12, CASE_AT + 0.8)} tone="case">
         the visit
       </Label>
+      <ExampleLabel at={[at[0] - 0.3, at[1] + 1.0, 0]} opacity={shown(t, CASE_AT + 0.8)} tone="case" item={scoreShort} prefix="the visit: " keepInView />
     </>
   );
 }
@@ -45,7 +47,7 @@ const bandRow = (scores: string, name: string, dollars: string) => [scores, `${n
 
 export const materiality: SceneScript = {
   id: 'materiality',
-  number: 7,
+  number: 8,
   title: 'Materiality',
   principle: 'Not every event matters equally. Each gets a score, and a written reason for it.',
   duration: 31,
@@ -72,6 +74,7 @@ export const materiality: SceneScript = {
           bandRow('9-10', 'Strategic or transformative event', say('band5')),
         ],
         source: PAPER,
+        anchor: 'step-8-materiality-scoring-stage-3',
       },
     },
     {
@@ -90,16 +93,18 @@ export const materiality: SceneScript = {
           ['script', 'services/pipeline/events/score_canonical_event_materiality.py'],
         ],
         source: PAPER,
+        anchor: 'step-8-materiality-scoring-stage-3',
       },
     },
     {
       id: 'case',
-      at: 20,
+      at: CASE_AT,
       caption: 'A head-of-state visit that produced signed agreements scores high. The reason is stored beside the number.',
       illustrative: true,
-      camera: front(15, at[0] * 0.45, at[1] - 0.9),
+      // Close enough to pick the visit out, and no closer: the names of the bands must stay in sight.
+      camera: front(19, 0, 0.2),
       layout: 'scored',
-      subjects: [at],
+      subjects: [at, ...BANDS.map((band): Vec3 => [LEFT + 0.4, scoreY(band.from + 1) - 0.3, 0])],
       panel: {
         title: 'What the reports say about this visit',
         rows: [
@@ -108,6 +113,7 @@ export const materiality: SceneScript = {
         ],
         example: score,
         source: CHINA,
+        anchor: '6-temporal-dynamics',
       },
     },
   ],

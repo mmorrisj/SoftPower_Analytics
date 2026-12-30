@@ -73,6 +73,9 @@ export const score = illus<Example>({
   note: 'Reason stored with the score: a head-of-state visit that produced signed agreements and a capital investment, not only statements.',
 });
 
+/** The same score, short enough to stand beside the event in the scene. */
+export const scoreShort = word('7.5, major');
+
 export interface ExampleEntity {
   name: string;
   type: string;

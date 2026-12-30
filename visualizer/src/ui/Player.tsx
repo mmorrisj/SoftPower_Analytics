@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ParticleField } from '../field/ParticleField';
 import { Stage } from '../scene/Stage';
 import { scenes } from '../scenes';
@@ -7,7 +7,7 @@ import { TAG } from '../data/illustrative';
 import { isNarrow } from './narrow';
 import { timings } from '../theme';
 import { stepIndexAt } from '../timeline/playback';
-import { writeAddress } from '../timeline/address';
+import { readAddress, writeAddress } from '../timeline/address';
 import { TechPanel } from './TechPanel';
 import { TopBar } from './TopBar';
 import { Transport } from './Transport';
@@ -34,7 +34,10 @@ function useKeys() {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
-      if (target && ['BUTTON', 'A', 'INPUT'].includes(target.tagName) && event.key === ' ') return;
+      // Leave the browser's own shortcuts alone, such as Alt+Left for Back.
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (target && target.matches('button, a, input, select') && event.key === ' ') return;
+      if (target?.matches('select')) return;
       const { toggle, next, previous } = usePlayer.getState();
       if (event.key === ' ') {
         event.preventDefault();
@@ -42,8 +45,18 @@ function useKeys() {
       } else if (event.key === 'ArrowRight') next();
       else if (event.key === 'ArrowLeft') previous();
     };
+    // A control clicked with the mouse gives focus back, so that space goes on to play and pause.
+    // One pressed from the keyboard keeps it (its click has no count).
+    const onClick = (event: MouseEvent) => {
+      const active = document.activeElement;
+      if (event.detail > 0 && active instanceof HTMLElement && active.matches('button, input')) active.blur();
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('click', onClick);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('click', onClick);
+    };
   }, []);
 }
 
@@ -55,12 +68,33 @@ function SceneExtras() {
   return <Extras t={t} />;
 }
 
+const NOTICE_FOR = 7000;
+
+/** Says so when the picture has been simplified without the visitor asking. */
+function SlowNotice() {
+  const automatic = usePlayer((s) => s.low && !s.lowChosen);
+  const [showing, setShowing] = useState(false);
+  useEffect(() => {
+    setShowing(automatic);
+    if (!automatic) return;
+    const timer = window.setTimeout(() => setShowing(false), NOTICE_FOR);
+    return () => window.clearTimeout(timer);
+  }, [automatic]);
+  return (
+    <p className="slow-notice" role="status">
+      {showing && 'Effects lowered to keep the picture smooth. You can change this under Options.'}
+    </p>
+  );
+}
+
 export function Player({ onLost }: { onLost: () => void }) {
   useClock();
   useKeys();
   const scene = usePlayer((s) => s.scene);
   const index = usePlayer((s) => stepIndexAt(scenes[s.scene].steps, s.t));
   const panelOpen = usePlayer((s) => s.panelOpen);
+  const low = usePlayer((s) => s.low);
+  const lowChosen = usePlayer((s) => s.lowChosen);
   const script = scenes[scene];
   const step = script.steps[index];
   const top = useRef<HTMLDivElement>(null);
@@ -69,10 +103,18 @@ export function Player({ onLost }: { onLost: () => void }) {
 
   // Keep the address in step with what is on screen, so it can be copied and shared.
   useEffect(() => {
-    const query = new URLSearchParams(window.location.search);
-    const kept = ['low', 'motion'].filter((name) => query.has(name)).map((name) => `&${name}=${query.get(name)}`).join('');
-    window.history.replaceState(null, '', writeAddress(script.number, step.at) + kept);
-  }, [script.number, step.at]);
+    const { motion } = readAddress(window.location.search, scenes.length);
+    window.history.replaceState(null, '', writeAddress(script.number, step.at, { low: low && lowChosen, motion }));
+  }, [script.number, step.at, low, lowChosen]);
+
+  useEffect(() => {
+    document.title = `${script.number}. ${script.title} · Soft Power Analytics`;
+  }, [script.number, script.title]);
+
+  useEffect(() => {
+    document.body.classList.add('playing');
+    return () => document.body.classList.remove('playing');
+  }, []);
 
   // Tell the stage how much of the window the panels cover, so the scene is framed in what is left.
   useLayoutEffect(() => {
@@ -96,23 +138,30 @@ export function Player({ onLost }: { onLost: () => void }) {
     };
   }, [panelOpen]);
 
-  const panel = <TechPanel panel={step.panel} open={panelOpen} onToggle={() => usePlayer.getState().set({ panelOpen: !panelOpen })} />;
+  const togglePanel = () => {
+    const { set } = usePlayer.getState();
+    // On a phone the panel opens over the scene, to be read. The story waits for it.
+    set(!panelOpen && isNarrow() ? { panelOpen: true, playing: false } : { panelOpen: !panelOpen, held: false });
+  };
+  const panel = <TechPanel panel={step.panel} open={panelOpen} onToggle={togglePanel} />;
   return (
     <div className={panelOpen ? 'player with-side' : 'player'}>
+      <div ref={top} className="top-wrap">
+        <TopBar />
+      </div>
+      <main>
       <Stage onLost={onLost}>
         <ParticleField />
         <SceneExtras />
       </Stage>
-      <div ref={top} className="top-wrap">
-        <TopBar />
-      </div>
+      <SlowNotice />
       <div ref={side} className="side">
         {panel}
       </div>
       <div ref={dock} className="dock">
-        <p className="scene-name">
+        <h1 className="scene-name">
           Scene {script.number} of {scenes.length} · {script.title}
-        </p>
+        </h1>
         <p className="caption" key={step.id} aria-live="polite">
           {step.caption}
           {step.illustrative && <span className="tag caption-tag">{TAG}</span>}
@@ -120,6 +169,7 @@ export function Player({ onLost }: { onLost: () => void }) {
         <div className="dock-panel">{panel}</div>
         <Transport />
       </div>
+      </main>
     </div>
   );
 }

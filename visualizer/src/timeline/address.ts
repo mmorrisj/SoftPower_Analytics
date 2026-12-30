@@ -27,8 +27,8 @@ export function readAddress(search: string, sceneCount: number): Address {
   };
 }
 
-/** The address for a scene and a time, to the nearest tenth of a second. */
-export function writeAddress(scene: number, t: number): string {
+/** The address for a scene and a time, to the nearest tenth of a second, with the settings that belong in a shared link. */
+export function writeAddress(scene: number, t: number, { low = false, motion = null }: Partial<Pick<Address, 'low' | 'motion'>> = {}): string {
   const tenths = Math.round(t * 10) / 10;
-  return tenths > 0 ? `?scene=${scene}&t=${tenths}` : `?scene=${scene}`;
+  return `?scene=${scene}${tenths > 0 ? `&t=${tenths}` : ''}${low ? '&low=1' : ''}${motion ? `&motion=${motion}` : ''}`;
 }

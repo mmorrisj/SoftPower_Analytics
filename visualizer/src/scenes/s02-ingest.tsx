@@ -30,7 +30,7 @@ function Extras({ t }: { t: number }) {
 
 export const ingest: SceneScript = {
   id: 'ingest',
-  number: 1,
+  number: 2,
   title: 'Ingest and the salience gate',
   principle: 'Most news is not about soft power. The tool keeps only what is.',
   duration: 30,
@@ -55,6 +55,7 @@ export const ingest: SceneScript = {
         ],
         note: 'Each dot stands for a document. The dots are a fixed, made-up sample shaped like the real corpus, not the corpus itself, and the share kept at the gate is not to scale.',
         source: PAPER,
+        anchor: 'the-system-at-a-glance',
       },
     },
     {
@@ -71,12 +72,13 @@ export const ingest: SceneScript = {
       panel: {
         title: 'The salience gate',
         rows: [
-          ['model', 'GPT-4o-mini, run on ingest'],
+          ['model', 'GPT-5, run on ingest'],
           ['decides', 'whether the article is relevant to soft power'],
           ['kept', 'salient articles go on to extraction'],
           ['field', 'documents.salience'],
         ],
         source: PAPER,
+        anchor: 'step-1-salience-run',
       },
     },
     {
@@ -98,6 +100,7 @@ export const ingest: SceneScript = {
         ],
         note: 'The totals quoted for this case are published figures. The single articles, names and scores shown along the way are examples, and are tagged as such.',
         source: CHINA,
+        anchor: '1-key-findings-bluf',
       },
     },
   ],

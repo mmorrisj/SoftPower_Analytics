@@ -1,14 +1,17 @@
-import { ingest } from './s01-ingest';
-import { extract } from './s02-extract';
-import { embed } from './s03-embed';
-import { cluster } from './s04-cluster';
-import { deconflict } from './s05-deconflict';
-import { link } from './s06-link';
-import { materiality } from './s07-materiality';
-import { entitiesScene } from './s08-entities';
-import { provenance } from './s09-provenance';
-import { outputs } from './s10-outputs';
+import { watch } from './s01-watch';
+import { ingest } from './s02-ingest';
+import { extract } from './s03-extract';
+import { embed } from './s04-embed';
+import { cluster } from './s05-cluster';
+import { deconflict } from './s06-deconflict';
+import { link } from './s07-link';
+import { materiality } from './s08-materiality';
+import { entitiesScene } from './s09-entities';
+import { provenance } from './s10-provenance';
+import { products } from './s11-products';
+import { agent } from './s12-agent';
+import { refresh } from './s13-refresh';
 import type { SceneScript } from './types';
 
 /** The story, in order. */
-export const scenes: readonly SceneScript[] = [ingest, extract, embed, cluster, deconflict, link, materiality, entitiesScene, provenance, outputs];
+export const scenes: readonly SceneScript[] = [watch, ingest, extract, embed, cluster, deconflict, link, materiality, entitiesScene, provenance, products, agent, refresh];

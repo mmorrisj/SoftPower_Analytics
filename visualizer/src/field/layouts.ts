@@ -1,6 +1,8 @@
 import { ACTORS, CASE_EVENT, LOOK_ALIKE_EVENT, SPLIT_DAY, type Actor, type Corpus, type Doc } from '../data/corpus';
-import { number } from '../data/facts';
+import { number, type FactId } from '../data/facts';
 import { agentAsks } from '../data/illustrative';
+import { KINDS, POWERS, RECIPIENTS } from '../data/tracked';
+import { productLine } from '../data/products';
 import type { LayoutId, Vec3 } from '../scenes/types';
 import { palette } from '../theme';
 
@@ -25,6 +27,11 @@ export interface DocState {
 export const FIELDS = 8;
 
 export const LAYOUTS = [
+  'tracked',
+  'trackedByKind',
+  'backdrop',
+  'batchWaiting',
+  'batchIn',
   'stream',
   'gate',
   'kept',
@@ -41,6 +48,11 @@ export const LAYOUTS = [
   'actorsMarked',
   'actorsCorroborated',
   'actorsCase',
+  'products',
+  'madeSummaries',
+  'madePublications',
+  'madeInsight',
+  'madeReport',
   'outputs',
   'outputsAsked',
   'outputsAskedAgain',
@@ -88,12 +100,24 @@ export const SOURCES = [
 ] as const;
 export const SOURCE_RADIUS = 0.95;
 export const SOURCE_NODES: readonly Vec3[] = SOURCES.map((_, index) => [-6.5 + index * 2.6, 0, 0]);
+/** The same sources, lower down, where the product workflows are drawn above them. */
+export const SUPPLY_NODES: readonly Vec3[] = SOURCE_NODES.map(([x]) => [x, -3.6, 0]);
+const MADE: Partial<Record<LayoutId, readonly number[]>> = {
+  products: SOURCE_NODES.map((_, index) => index),
+  madeSummaries: productLine('summaries').sources,
+  madePublications: productLine('publications').sources,
+  madeInsight: productLine('insight').sources,
+  madeReport: productLine('report').sources,
+};
 /** A source the agent did not call for the question in hand is dimmed to this. */
 const UNCALLED = 0.1;
 export const COLUMN = { floor: -3.3, tallest: 6.4, across: 8, deep: 2, cell: 0.2, xs: [-5.4, -1.8, 1.8, 5.4] };
 /** Left to right, by raw volume and then by corroborated volume, as published. */
 export const RAW_ORDER: readonly Actor[] = ['Iran', 'Turkey', 'China', 'Russia'];
 export const CORROBORATED_ORDER: readonly Actor[] = ['Turkey', 'China', 'Russia', 'Iran'];
+/** The published figure each column is drawn to. */
+export const RAW_FIGURE: Record<Actor, FactId> = { Iran: 'rawIran', Turkey: 'rawTurkey', China: 'rawChina', Russia: 'rawRussia' };
+export const CORROBORATED_FIGURE: Record<Actor, FactId> = { Iran: 'corIran', Turkey: 'corTurkey', China: 'corChina', Russia: 'corRussia' };
 /** Scene units of column height for one published document. */
 export const UNITS_PER_DOCUMENT = COLUMN.tallest / number('rawIran');
 
@@ -119,6 +143,7 @@ interface Ranks {
   /** Position among its actor's self-reported documents. */
   self: Int32Array;
   perActor: Record<Actor, number>;
+  thirdPerActor: Record<Actor, number>;
   /** Height of the vertical lane each event has on the timeline. */
   lane: number[];
   /** Left-to-right place of each event in the scored view. */
@@ -157,7 +182,7 @@ function rank(corpus: Corpus): Ranks {
     scoredX[index] = SCORED.left + (k / (byScore.length - 1)) * (SCORED.right - SCORED.left);
   });
   const focus = corpus.docs.find((d) => d.caseDoc && d.day === SPLIT_DAY)?.i ?? corpus.docs.find((d) => d.caseDoc)?.i ?? 0;
-  return { raw, thirdParty, self, perActor: count, lane, scoredX, focus };
+  return { raw, thirdParty, self, perActor: count, thirdPerActor: countThird, lane, scoredX, focus };
 }
 
 const ranks = new WeakMap<Corpus, Ranks>();
@@ -190,11 +215,32 @@ export function clusterCentres(corpus: Corpus): { caseCentre: Vec3; merged: Vec3
   return { caseCentre: c, merged: add(LOOK_ALIKE_OFFSET.merged), split: add(LOOK_ALIKE_OFFSET.split) };
 }
 
+/**
+ * How far apart rows sit, so that this many dots fill a column exactly to the
+ * height of its published figure. The sample is random, so its own share of
+ * each actor is only close to the published one.
+ */
+const rowHeight = (dots: number, documents: number): number => columnHeight(documents) / Math.max(Math.ceil(dots / (COLUMN.across * COLUMN.deep)), 1);
+
 function inColumn(position: number, x: number, perLayer: number): Vec3 {
   const cell = position % (COLUMN.across * COLUMN.deep);
   const layer = Math.floor(position / (COLUMN.across * COLUMN.deep));
   return [x + ((cell % COLUMN.across) - (COLUMN.across - 1) / 2) * COLUMN.cell, COLUMN.floor + (layer + 0.5) * perLayer, (Math.floor(cell / COLUMN.across) - (COLUMN.deep - 1) / 2) * COLUMN.cell];
 }
+
+const powerOf = (actor: Actor): Vec3 => POWERS.find((power) => power.actor === actor)!.at;
+const stateAt = (name: string): Vec3 => RECIPIENTS.find((recipient) => recipient.name === name)!.at;
+/** Where a document's story is headed. Made up, as the sample is, except that the visit runs from China to Jordan. */
+function headedFor(d: Doc): Vec3 {
+  if (d.caseDoc) return stateAt('Jordan');
+  const others = RECIPIENTS.filter((recipient) => recipient.name !== d.actor);
+  return others[d.i % others.length].at;
+}
+const between = (from: Vec3, to: Vec3, p: number): Vec3 => [from[0] + (to[0] - from[0]) * p, from[1] + (to[1] - from[1]) * p, 0];
+/** Every tenth kept document plays the new batch in the last scene, with the case among the ones already in. */
+const isNew = (d: Doc): boolean => !d.caseDoc && d.i % 10 === 3;
+export const CORPUS_AT: Vec3 = [-3.6, 0.6, 0];
+export const BATCH_AT: Vec3 = [5.4, 0.6, 0];
 
 function place(id: LayoutId, d: Doc, corpus: Corpus, r: Ranks): DocState {
   if (id === 'stream') {
@@ -211,6 +257,24 @@ function place(id: LayoutId, d: Doc, corpus: Corpus, r: Ranks): DocState {
     case 'kept': {
       const radius = 3.3 * Math.sqrt(d.a);
       return drawn(d, radius * Math.cos(TAU * d.b) * 1.6, radius * Math.sin(TAU * d.b) * 0.95, (d.c - 0.5) * 2.4, 0.6);
+    }
+    case 'tracked': {
+      const [x, y] = between(powerOf(d.actor), headedFor(d), 0.1 + d.a * 0.78);
+      return drawn(d, x, y + d.gy * 0.04, d.gz * 0.1, 0.5);
+    }
+    case 'trackedByKind': {
+      const kind = KINDS[d.caseDoc ? 2 : Math.floor(d.c * KINDS.length)].at;
+      const [x, y] = d.a < 0.5 ? between(powerOf(d.actor), kind, 0.15 + d.a * 1.3) : between(kind, headedFor(d), 0.2 + (d.a - 0.5) * 1.3);
+      return drawn(d, x, y + d.gy * 0.04, d.gz * 0.1, 0.5);
+    }
+    case 'backdrop':
+      return state((d.a - 0.5) * 17, (d.b - 0.5) * 9.5, -7 - d.c * 3, d.caseDoc ? CASE : DOCUMENT, 0.1);
+    case 'batchWaiting':
+    case 'batchIn': {
+      const waiting = id === 'batchWaiting' && isNew(d);
+      const [cx, cy] = waiting ? BATCH_AT : CORPUS_AT;
+      const radius = (waiting ? 0.9 : 2.6) * Math.sqrt(d.a);
+      return drawn(d, cx + Math.cos(TAU * d.b) * radius, cy + Math.sin(TAU * d.b) * radius, (d.c - 0.5) * 0.6, isNew(d) ? 0.9 : 0.5, isNew(d) ? EVENT : DOCUMENT);
     }
     case 'cardFocus': {
       if (d.i === r.focus) return state(FOCUS[0], FOCUS[1], FOCUS[2], CASE, 1, 3.2);
@@ -250,18 +314,29 @@ function place(id: LayoutId, d: Doc, corpus: Corpus, r: Ranks): DocState {
     }
     case 'actorsRaw':
     case 'actorsMarked': {
-      const perLayer = COLUMN.tallest / Math.ceil(r.perActor.Iran / (COLUMN.across * COLUMN.deep));
+      const perLayer = rowHeight(r.perActor[d.actor], number(RAW_FIGURE[d.actor]));
       const [x, y, z] = inColumn(r.raw[d.i], COLUMN.xs[RAW_ORDER.indexOf(d.actor)], perLayer);
       // The case is not picked out here: its yellow would be taken for the orange of self-reported coverage.
       return state(x, y, z, id === 'actorsMarked' && d.selfReported ? SELF : DOCUMENT, 0.7);
     }
     case 'actorsCorroborated':
     case 'actorsCase': {
-      const perLayer = COLUMN.tallest / Math.ceil(r.perActor.Iran / (COLUMN.across * COLUMN.deep));
+      const perLayer = rowHeight(r.thirdPerActor[d.actor], number(CORROBORATED_FIGURE[d.actor]));
       const x = COLUMN.xs[CORROBORATED_ORDER.indexOf(d.actor)];
       if (d.selfReported) return state(x + (d.a - 0.5) * 2.6, COLUMN.floor - 0.35 - d.b * 0.5, (d.c - 0.5) * 1.2, SELF, 0.22, 0.8);
       const [cx, cy, cz] = inColumn(r.thirdParty[d.i], x, perLayer);
       return id === 'actorsCase' ? drawn(d, cx, cy, cz, d.actor === 'China' ? 0.7 : 0.3) : state(cx, cy, cz, DOCUMENT, 0.7);
+    }
+    case 'products':
+    case 'madeSummaries':
+    case 'madePublications':
+    case 'madeInsight':
+    case 'madeReport': {
+      const first = agentAsks[0].sources;
+      const source = d.caseDoc ? first[caseRank(corpus, d) % first.length] : d.i % SUPPLY_NODES.length;
+      const node = SUPPLY_NODES[source];
+      const radius = (0.18 + 0.7 * Math.sqrt(d.a)) * SOURCE_RADIUS;
+      return drawn(d, node[0] + Math.cos(TAU * d.b) * radius, node[1] + Math.sin(TAU * d.b) * radius, (d.c - 0.5) * 0.6, MADE[id]!.includes(source) ? 0.6 : UNCALLED);
     }
     case 'outputs':
     case 'outputsAsked':

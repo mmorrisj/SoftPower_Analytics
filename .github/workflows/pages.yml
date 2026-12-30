@@ -15,6 +15,10 @@ on:
       - 'docs/reports/**'
       - 'docs/Soft_Power_Analytics_White_Paper.md'
       - 'docs/PIPELINE_REFRESH_RUNBOOK.md'
+      - 'agent/**'
+      - 'shared/config/config.yaml'
+      - 'services/publication/**'
+      - 'services/pipeline/summaries/**'
       - '.github/workflows/pages.yml'
   pull_request:
     paths:
@@ -22,6 +26,10 @@ on:
       - 'docs/reports/**'
       - 'docs/Soft_Power_Analytics_White_Paper.md'
       - 'docs/PIPELINE_REFRESH_RUNBOOK.md'
+      - 'agent/**'
+      - 'shared/config/config.yaml'
+      - 'services/publication/**'
+      - 'services/pipeline/summaries/**'
       - '.github/workflows/pages.yml'
   # Lets you run it by hand from the Actions tab.
   workflow_dispatch:
@@ -50,6 +58,15 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      # Opens the built site and checks every scene before anything is published.
+      - run: npm run test:browser
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: walkthrough-pictures
+          path: visualizer/test-results
+          if-no-files-found: ignore
       - if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
       - if: github.event_name != 'pull_request'

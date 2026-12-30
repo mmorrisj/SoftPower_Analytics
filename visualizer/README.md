@@ -1,11 +1,13 @@
 # How it works: the animated walkthrough
 
-A static site that walks through the Soft Power Analytics pipeline in ten
+A static site that walks through the Soft Power Analytics pipeline in thirteen
 scenes. It follows one real event (King Abdullah II's state visit to Beijing,
 August 2026) from raw articles to a published finding. Every step has two
 layers: a plain caption saying what the step means for the analysis, and a
 technical panel saying what actually runs (scripts, tables, models,
 thresholds), with a link to the document it comes from.
+
+**Live site: <https://mmorrisj.github.io/SoftPower_Analytics/>**
 
 It is published to GitHub Pages by `.github/workflows/pages.yml`.
 
@@ -27,8 +29,20 @@ npm test
 npm run build
 ```
 
+Then, to open the built site in a real browser and check every scene at desktop
+and phone sizes, the keyboard, the address options and accessibility:
+
+```bash
+npx playwright install chromium
+npm run test:browser
+```
+
+It leaves a picture of every step in `test-results/pictures/`. On a pull request
+the workflow attaches the same pictures to the run.
+
 `npm run build` writes `dist/`, which works from any folder (relative paths
-only, no server code, no network requests at run time).
+only, no server code, nothing fetched from anywhere else). The 3D libraries load
+only when a scene opens. `public/share.png` is the picture shown in link previews.
 
 ## What is real and what is not
 
@@ -57,9 +71,9 @@ commit. If the case itself stops being a good example, the story lives in
 
 | Path | What it holds |
 |---|---|
-| `src/data/` | Facts, illustrative examples, the sample corpus |
+| `src/data/` | Facts, illustrative examples, the sample corpus, and the workflow behind each product line (`products.ts`, checked against the pipeline code) |
 | `src/field/` | Where every dot sits in each layout, and the blend between layouts |
-| `src/scenes/` | The ten scene scripts: steps, captions, panels, cameras, extra drawing |
+| `src/scenes/` | The thirteen scene scripts: steps, captions, panels, cameras, extra drawing |
 | `src/scene/` | The 3D stage and the drawing helpers scenes use |
 | `src/timeline/` | Playback, easing, and the page address (`?scene=4&t=12`) |
 | `src/ui/` | Player, technical panel, transport, landing page, text version |
@@ -71,8 +85,8 @@ commit. If the case itself stops being a good example, the story lives in
 |---|---|
 | `?scene=N` | Open scene N (out-of-range values go to the nearest scene) |
 | `&t=S` | Open paused on the step under way S seconds into the scene, shown settled |
-| `&low=1` | Low-effects mode (also switches on by itself if the picture is slow) |
+| `&low=1` | Low-effects mode (also switches on by itself if the picture is slow, unless the visitor has picked a mode) |
 | `&motion=reduce` | No movement: each step appears settled |
-| `?text=1` | The whole walkthrough as plain text |
+| `?text=1` | The whole walkthrough as plain text (`#scene-4` goes to one scene) |
 
 The text version is also what appears if the browser cannot draw the 3D scene.
