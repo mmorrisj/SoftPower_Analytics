@@ -557,6 +557,10 @@ button {
   font-weight: 600;
 }
 
+.key-model {
+  color: var(--c-event);
+}
+
 .label-self {
   color: var(--c-selfReported);
 }
@@ -628,6 +632,48 @@ button {
 .doc-field.lit {
   background: var(--c-tile);
   outline: 1px solid var(--c-caseDoc);
+}
+
+/* The workflows behind the products */
+
+.stage-box {
+  padding: 4px 9px;
+  border: 1px solid var(--c-quiet);
+  border-radius: 6px;
+  background: var(--c-background);
+  color: var(--c-textMuted);
+  font-size: var(--text-s);
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.stage-box.lit {
+  border-color: var(--c-edge);
+  background: var(--c-tile);
+  color: var(--c-text);
+}
+
+.stage-box.by-model.lit {
+  border-color: var(--c-event);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--c-event) 45%, transparent);
+}
+
+.product-card {
+  display: grid;
+  gap: 5px;
+  width: 128px;
+  padding: 10px 11px;
+  border: 1px solid var(--c-caseDoc);
+  border-radius: 6px;
+  background: var(--c-tile);
+  font-size: var(--text-s);
+  line-height: 1.25;
+}
+
+.product-lines {
+  height: 17px;
+  background: repeating-linear-gradient(var(--c-quiet) 0 2px, transparent 2px 5px);
 }
 
 /* The landing page and the text version */
@@ -842,6 +888,19 @@ button {
     content: 'example';
     font-size: 10.5px;
     letter-spacing: 0.04em;
+  }
+
+  .stage-box {
+    width: 60px;
+    padding: 2px 3px;
+    font-size: 10.5px;
+    white-space: normal;
+  }
+
+  .product-card {
+    width: 84px;
+    padding: 6px 7px;
+    font-size: 10.5px;
   }
 
   .top {

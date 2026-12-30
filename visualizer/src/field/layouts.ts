@@ -1,6 +1,7 @@
 import { ACTORS, CASE_EVENT, LOOK_ALIKE_EVENT, SPLIT_DAY, type Actor, type Corpus, type Doc } from '../data/corpus';
 import { number, type FactId } from '../data/facts';
 import { agentAsks } from '../data/illustrative';
+import { productLine } from '../data/products';
 import type { LayoutId, Vec3 } from '../scenes/types';
 import { palette } from '../theme';
 
@@ -41,6 +42,11 @@ export const LAYOUTS = [
   'actorsMarked',
   'actorsCorroborated',
   'actorsCase',
+  'products',
+  'madeSummaries',
+  'madePublications',
+  'madeInsight',
+  'madeReport',
   'outputs',
   'outputsAsked',
   'outputsAskedAgain',
@@ -88,6 +94,15 @@ export const SOURCES = [
 ] as const;
 export const SOURCE_RADIUS = 0.95;
 export const SOURCE_NODES: readonly Vec3[] = SOURCES.map((_, index) => [-6.5 + index * 2.6, 0, 0]);
+/** The same sources, lower down, where the product workflows are drawn above them. */
+export const SUPPLY_NODES: readonly Vec3[] = SOURCE_NODES.map(([x]) => [x, -3.6, 0]);
+const MADE: Partial<Record<LayoutId, readonly number[]>> = {
+  products: SOURCE_NODES.map((_, index) => index),
+  madeSummaries: productLine('summaries').sources,
+  madePublications: productLine('publications').sources,
+  madeInsight: productLine('insight').sources,
+  madeReport: productLine('report').sources,
+};
 /** A source the agent did not call for the question in hand is dimmed to this. */
 const UNCALLED = 0.1;
 export const COLUMN = { floor: -3.3, tallest: 6.4, across: 8, deep: 2, cell: 0.2, xs: [-5.4, -1.8, 1.8, 5.4] };
@@ -273,6 +288,17 @@ function place(id: LayoutId, d: Doc, corpus: Corpus, r: Ranks): DocState {
       if (d.selfReported) return state(x + (d.a - 0.5) * 2.6, COLUMN.floor - 0.35 - d.b * 0.5, (d.c - 0.5) * 1.2, SELF, 0.22, 0.8);
       const [cx, cy, cz] = inColumn(r.thirdParty[d.i], x, perLayer);
       return id === 'actorsCase' ? drawn(d, cx, cy, cz, d.actor === 'China' ? 0.7 : 0.3) : state(cx, cy, cz, DOCUMENT, 0.7);
+    }
+    case 'products':
+    case 'madeSummaries':
+    case 'madePublications':
+    case 'madeInsight':
+    case 'madeReport': {
+      const first = agentAsks[0].sources;
+      const source = d.caseDoc ? first[caseRank(corpus, d) % first.length] : d.i % SUPPLY_NODES.length;
+      const node = SUPPLY_NODES[source];
+      const radius = (0.18 + 0.7 * Math.sqrt(d.a)) * SOURCE_RADIUS;
+      return drawn(d, node[0] + Math.cos(TAU * d.b) * radius, node[1] + Math.sin(TAU * d.b) * radius, (d.c - 0.5) * 0.6, MADE[id]!.includes(source) ? 0.6 : UNCALLED);
     }
     case 'outputs':
     case 'outputsAsked':

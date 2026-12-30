@@ -126,3 +126,38 @@ export function Sheet({ x, width, height, opacity = 1, colour = palette.edge }: 
     </group>
   );
 }
+
+/** A bright marker: one thing on its way through a workflow. */
+export function Marker({ at, colour = palette.caseDoc, opacity = 1 }: { at: Vec3; colour?: string; opacity?: number }) {
+  if (opacity <= 0.01) return null;
+  return (
+    <mesh position={[at[0], at[1], 0.1]}>
+      <circleGeometry args={[0.16, 24]} />
+      <meshBasicMaterial color={colour} transparent opacity={opacity} depthWrite={false} toneMapped={false} />
+    </mesh>
+  );
+}
+
+/** One stage of a workflow, as a box. Green where a language model does the work. `lit` runs from 0, not reached, to 1. */
+export function StageBox({ at, name, model = false, lit, opacity = 1 }: { at: Vec3; name: string; model?: boolean; lit: number; opacity?: number }) {
+  if (opacity <= 0.01) return null;
+  return (
+    <Pin at={at} opacity={opacity}>
+      <div className={`stage-box${model ? ' by-model' : ''}${lit > 0.5 ? ' lit' : ''}`}>{name}</div>
+    </Pin>
+  );
+}
+
+/** What a workflow produces, as a small page. */
+export function ProductCard({ at, title, where, opacity = 1 }: { at: Vec3; title: string; where: string; opacity?: number }) {
+  if (opacity <= 0.01) return null;
+  return (
+    <Pin at={at} opacity={opacity} keepInView>
+      <div className="product-card">
+        <strong>{title}</strong>
+        <span className="product-lines" aria-hidden="true" />
+        <span>{where}</span>
+      </div>
+    </Pin>
+  );
+}

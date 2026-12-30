@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { PerspectiveCamera, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { AS_OF, facts, number, SCOPE_NOTE } from '../data/facts';
+import { PRODUCT_LINES } from '../data/products';
 import { LAYOUTS, SOURCES } from '../field/layouts';
 import { fovForAspect } from '../scene/Stage';
 import { look, timings } from '../theme';
@@ -54,8 +55,8 @@ function anchorsOf(path: string): string[] {
 }
 
 describe('the story', () => {
-  it('has ten scenes, numbered in order', () => {
-    expect(scenes.map((s) => s.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  it('has eleven scenes, numbered in order', () => {
+    expect(scenes.map((s) => s.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
     expect(new Set(scenes.map((s) => s.id)).size).toBe(scenes.length);
   });
 
@@ -96,15 +97,15 @@ describe('the story', () => {
     }
   });
 
-  it('ends on the two ways out: the fixed report workflow, then the agent choosing its sources', () => {
-    const last = scenes[scenes.length - 1];
-    expect(last.steps.map((step) => step.id)).toEqual(['two', 'workflow', 'agent', 'another', 'doctrine', 'trace']);
-    const text = (id: string) => JSON.stringify(last.steps.find((step) => step.id === id)!.panel);
-    expect(text('workflow')).toContain(facts.reportStages.value);
-    expect(text('workflow')).toContain('/api/agent/workflows/report/stream');
-    expect(text('agent')).toContain('/api/agent/converse/stream');
-    expect(last.steps.find((step) => step.id === 'agent')!.panel.example).toBeDefined();
-    expect(last.steps.find((step) => step.id === 'another')!.panel.example).toBeDefined();
+  it('shows the workflow behind every product line, then the agent', () => {
+    const [products, agent] = scenes.slice(-2);
+    expect(products.steps.map((step) => step.id)).toEqual(['lines', ...PRODUCT_LINES.map((line) => line.id)]);
+    expect(agent.steps.map((step) => step.id)).toEqual(['agent', 'another', 'doctrine', 'trace']);
+    const panel = (scene: (typeof scenes)[number], id: string) => scene.steps.find((step) => step.id === id)!.panel;
+    expect(JSON.stringify(panel(products, 'report'))).toContain(facts.reportStages.value);
+    expect(JSON.stringify(panel(agent, 'agent'))).toContain('/api/agent/converse/stream');
+    expect(panel(agent, 'agent').example).toBeDefined();
+    expect(panel(agent, 'another').example).toBeDefined();
   });
 
   it('names only agent tools that exist in the repository', () => {

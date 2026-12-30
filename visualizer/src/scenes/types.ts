@@ -26,6 +26,11 @@ export type LayoutId =
   | 'actorsMarked'
   | 'actorsCorroborated'
   | 'actorsCase'
+  | 'products'
+  | 'madeSummaries'
+  | 'madePublications'
+  | 'madeInsight'
+  | 'madeReport'
   | 'outputs'
   | 'outputsAsked'
   | 'outputsAskedAgain';

@@ -15,7 +15,9 @@ on:
       - 'docs/reports/**'
       - 'docs/Soft_Power_Analytics_White_Paper.md'
       - 'docs/PIPELINE_REFRESH_RUNBOOK.md'
-      - 'agent/README.md'
+      - 'agent/**'
+      - 'services/publication/**'
+      - 'services/pipeline/summaries/**'
       - '.github/workflows/pages.yml'
   pull_request:
     paths:
@@ -23,7 +25,9 @@ on:
       - 'docs/reports/**'
       - 'docs/Soft_Power_Analytics_White_Paper.md'
       - 'docs/PIPELINE_REFRESH_RUNBOOK.md'
-      - 'agent/README.md'
+      - 'agent/**'
+      - 'services/publication/**'
+      - 'services/pipeline/summaries/**'
       - '.github/workflows/pages.yml'
   # Lets you run it by hand from the Actions tab.
   workflow_dispatch:
