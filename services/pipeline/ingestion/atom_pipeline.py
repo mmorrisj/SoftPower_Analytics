@@ -374,7 +374,8 @@ def process_atom_csv(
     records = load_atom_csv(csv_path, collection=collection)
     results = _load_results(results_path)
 
-    skip_ids: set[str] = set(results.keys())
+    # Articles that failed last time are tried again; only finished ones are skipped.
+    skip_ids: set[str] = {doc_id for doc_id, entry in results.items() if "error" not in entry}
     if not dry_run and not reprocess:
         skip_ids |= _existing_doc_ids([r.atom_id for r in records])
 

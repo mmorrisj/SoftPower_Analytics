@@ -82,3 +82,14 @@ def test_extraction_rejections_keep_their_reason(monkeypatch, tmp_path):
                           "sample", str(out), "--out", str(tmp_path / "s.csv")], capture_output=True, text=True)
     assert run.returncode == 0, run.stderr
     assert "Wrote 1 of 1" in run.stdout
+
+
+def test_failed_articles_are_tried_again(monkeypatch, tmp_path):
+    export = tmp_path / "export.csv"
+    export.write_text("ATOM ID,Title,Body\nA1,One,Body\nA2,Two,Body\n")
+    out = tmp_path / "r.json"
+    out.write_text(json.dumps({"A1": {"error": "salience: timeout"}, "A2": {"salience-bool": False}}))
+    monkeypatch.setattr("services.pipeline.ingestion.atom_pipeline._llm_json", lambda *a: {"salience": False})
+    summary = process_atom_csv(str(export), results_path=str(out), dry_run=True)
+    assert (summary["non_salient"], summary["skipped_existing"]) == (1, 1)
+    assert "error" not in json.loads(out.read_text())["A1"]
