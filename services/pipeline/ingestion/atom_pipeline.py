@@ -263,6 +263,26 @@ def _truthy(val: Any) -> bool:
 # results.json artifact
 # ---------------------------------------------------------------------------
 
+EXCERPT_CHARS = 600
+
+
+def _rejection(record: AtomRecord, model: str, stage: str = "salience gate") -> dict[str, Any]:
+    """What to keep about an article that was turned away.
+
+    Rejected articles never reach the database, so this is the only trace of them. It holds
+    enough for a person to judge the decision: see diagnostics/salience_review.py.
+    """
+    return {
+        "salience-bool": False,
+        "rejected-by": stage,
+        "rejected-model": model,
+        "title": record.title,
+        "source-name": record.source_name,
+        "date": record.date,
+        "excerpt": record.body[:EXCERPT_CHARS],
+    }
+
+
 def _load_results(path: str) -> dict[str, dict[str, Any]]:
     if not os.path.exists(path):
         return {}
@@ -395,7 +415,7 @@ def process_atom_csv(
             continue
 
         if not salient:
-            results[record.atom_id] = {"salience-bool": False}
+            results[record.atom_id] = _rejection(record, salience_model)
             summary["non_salient"] += 1
         else:
             try:
@@ -409,6 +429,8 @@ def process_atom_csv(
             summary["extracted"] += 1
             # The extraction pass re-judges salience with full context; only
             # persist documents it still considers salient.
+            if not _truthy(extraction.get("salience-bool")):
+                results[record.atom_id] = {**extraction, **_rejection(record, extraction_model, "extraction")}
             if _truthy(extraction.get("salience-bool")) and not dry_run:
                 pending_docs.append(build_document(record, extraction, extraction_model))
 

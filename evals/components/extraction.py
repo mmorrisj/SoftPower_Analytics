@@ -20,6 +20,7 @@ extraction_reliability (LLM, opt-in via llm=True)
 from __future__ import annotations
 
 import json
+import os
 import re
 
 from sqlalchemy import text
@@ -186,6 +187,17 @@ POSITIVE_CONTROLS = [
 ]
 
 
+def _models_behind(doc_ids: list[str]) -> dict[str, int]:
+    """How many of these documents each model extracted."""
+    with get_session() as s:
+        rows = s.execute(
+            text("SELECT coalesce(gai_engine, 'not recorded'), count(*) FROM documents "
+                 "WHERE doc_id = ANY(:ids) GROUP BY 1 ORDER BY 2 DESC"),
+            {"ids": list(doc_ids)},
+        ).fetchall()
+    return {engine: n for engine, n in rows}
+
+
 @register("extraction_reliability")
 def extraction_reliability(llm: bool = False, sample_per_country: int = 15,
                            **kwargs) -> EvalResult:
@@ -194,11 +206,20 @@ def extraction_reliability(llm: bool = False, sample_per_country: int = 15,
         res.notes.append("Skipped LLM probes (pass --llm to enable). No metrics.")
         return res
 
+    # The models ingestion uses, so the probes measure what is really running.
+    from services.pipeline.ingestion.atom_pipeline import EXTRACTION_MODEL, SALIENCE_MODEL
     from shared.utils.prompts import atom_salience_prompt, atom_extraction_prompt
     from shared.utils.utils import gai, fetch_gai_content
 
-    def llm_json(sys_prompt: str, user_prompt: str):
-        resp = gai(sys_prompt, user_prompt, model="gpt-4o-mini")
+    res.metrics["salience_model_requested"] = SALIENCE_MODEL
+    res.metrics["extraction_model_requested"] = EXTRACTION_MODEL
+    if os.getenv("LITELLM_MODEL"):
+        res.notes.append(
+            f"LITELLM_MODEL={os.environ['LITELLM_MODEL']} is set: calls through LiteLLM "
+            "use it instead of the models requested above.")
+
+    def llm_json(sys_prompt: str, user_prompt: str, model: str):
+        resp = gai(sys_prompt, user_prompt, model=model)
         # gai() returns already-parsed JSON on the proxy path, a raw OpenAI
         # envelope on direct paths, or a plain string when parsing failed.
         if isinstance(resp, dict) and "choices" in resp:
@@ -217,7 +238,8 @@ def extraction_reliability(llm: bool = False, sample_per_country: int = 15,
     gate_results = {}
     for name, txt in NEGATIVE_CONTROLS + POSITIVE_CONTROLS:
         try:
-            out = llm_json(atom_salience_prompt, f"{name}: {txt}")
+            # Text only: the names begin with pos_ or neg_, which gives the answer away.
+            out = llm_json(atom_salience_prompt, txt, SALIENCE_MODEL)
             verdict = str(out.get("salience")).strip().lower() == "true"
         except Exception as e:
             verdict = None
@@ -241,6 +263,8 @@ def extraction_reliability(llm: bool = False, sample_per_country: int = 15,
     # --- (a) re-extraction label stability ------------------------------
     docs = stratified_documents(per_country=sample_per_country)
     stored = doc_labels([d["doc_id"] for d in docs])
+    # Agreement mixes stability with a change of model when these differ from the one above.
+    res.metrics["stored_labels_by_model"] = _models_behind([d["doc_id"] for d in docs])
     gold_cats, pred_cats = [], []
     gold_init, pred_init = [], []
     gold_rec, pred_rec = [], []
@@ -248,7 +272,8 @@ def extraction_reliability(llm: bool = False, sample_per_country: int = 15,
     for d in docs:
         try:
             out = llm_json(atom_extraction_prompt,
-                           f"{d['title']}: {d['distilled_text'][:6000]}")
+                           f"{d['title']}: {d['distilled_text'][:6000]}",
+                           EXTRACTION_MODEL)
             if not isinstance(out, dict):
                 raise ValueError(f"non-dict output: {type(out)}")
         except Exception as e:

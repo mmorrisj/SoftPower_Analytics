@@ -23,6 +23,7 @@ converse_behavior (--llm)
 from __future__ import annotations
 
 import json
+import os
 import re
 
 from evals.core.runner import EvalResult, register
@@ -58,6 +59,10 @@ supported by that source text. Reply ONLY with JSON:
 {"supported": true|false, "reason": "<one short sentence>"}"""
 
 
+# Chat answers still default to GPT-4o mini, so the judge does too.
+JUDGE_MODEL = os.getenv("EVAL_JUDGE_MODEL", "gpt-4o-mini")
+
+
 @register("rag_answers")
 def rag_answers(llm: bool = False, **kwargs) -> EvalResult:
     res = EvalResult(component="rag_answers")
@@ -68,6 +73,7 @@ def rag_answers(llm: bool = False, **kwargs) -> EvalResult:
     import services.chat.rag_service as rag
     from shared.utils.utils import gai, fetch_gai_content
 
+    res.metrics["judge_model_requested"] = JUDGE_MODEL
     grounded_scores, cite_valid, refusal_ok = [], [], []
     for item in QUESTIONS:
         q = item["q"]
@@ -113,7 +119,7 @@ def rag_answers(llm: bool = False, **kwargs) -> EvalResult:
                         JUDGE_PROMPT,
                         json.dumps({"sentence": sent[:600], "citation": ns[0],
                                     "source_text": src}),
-                        model="gpt-4o-mini")
+                        model=JUDGE_MODEL)
                     # gai() returns parsed JSON on the proxy path, a raw
                     # OpenAI envelope elsewhere, or a plain string.
                     if isinstance(resp, dict) and "choices" in resp:
@@ -147,8 +153,8 @@ def rag_answers(llm: bool = False, **kwargs) -> EvalResult:
     res.caveats.append(
         "Groundedness judge sees only the retrieved snippet, not the full "
         "document; a sentence supported by unretrieved text scores as "
-        "unsupported. Judge model shares family with the generator (both "
-        "GPT-4o-mini class) — same-family leniency bias applies."
+        "unsupported. By default the judge is the same model as the generator, "
+        "so it may be lenient; set EVAL_JUDGE_MODEL to use another."
     )
     res.caveats.append(
         "Bias framing: groundedness measures faithfulness to the corpus. A "

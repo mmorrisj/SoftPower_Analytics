@@ -57,6 +57,16 @@ never on ground-truth accuracy about the world:
 | `report_full_run` | report | DB+LLM | one end-to-end pipeline run scored by the validator's own metrics (~31 LLM calls) |
 | `converse_behavior` | agent | DB+LLM | intent-classification accuracy; doctrine adherence (volume→provenance_stats, trend→activity_series, entity→entity_lookup); sources emission |
 
+## Which models are tested
+
+`extraction_reliability` calls the models ingestion uses (`ATOM_SALIENCE_MODEL`,
+`ATOM_EXTRACTION_MODEL`) and records them in its results, along with which models
+extracted the stored labels it compares against. If `LITELLM_MODEL` is set, calls
+through LiteLLM use that instead. The groundedness judge is `EVAL_JUDGE_MODEL`,
+GPT-4o mini unless set.
+
+The July 2026 findings came from GPT-4o mini class models, before this change.
+
 ## Gold-data strategy
 
 There are no human labels, so gold is constructed three ways, each with its
@@ -79,8 +89,11 @@ adjudicate the cases where the system disagrees with itself.
 ## Known measurement limits
 
 * **Salience recall is unmeasurable from the DB** — only gate-passing docs
-  are persisted. Measuring missed-salient rate requires the ingestion
-  `results.json` files or a re-run over a raw CSV with the gate disabled.
+  are persisted. Ingestion keeps each rejected article's title, outlet, date,
+  excerpt and model in `results.json`. Draw a sample to read with
+  `services/pipeline/diagnostics/salience_review.py`.
+* **The gate's prompt asks only for true or false**, so its rejections carry no
+  reason. Articles the extraction step turns away keep the reason it gave.
 * **Event identity has no gold** — cohesion/duplication metrics live in the
   system's own embedding space and detect inconsistency, not correctness.
 * **`intelligent_search` ignores `k` when reranking is on** — ablation
