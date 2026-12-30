@@ -101,7 +101,7 @@ function Extras({ t }: { t: number }) {
 
       {CHAIN.map((link, index) => (
         <group key={link.name}>
-          <Label at={[link.at[0], link.at[1] + (index % 2 ? 0.95 : 0.45), 0]} opacity={shown(t, TRACE_AT + 1 + index * 0.9)} tone={index === 0 ? 'case' : 'plain'}>
+          <Label at={[link.at[0], link.at[1] + (index % 2 ? (narrow ? 1.35 : 0.95) : 0.45), 0]} opacity={shown(t, TRACE_AT + 1 + index * 0.9)} tone={index === 0 ? 'case' : 'plain'}>
             {link.name}
           </Label>
           {index > 0 && <Arc from={CHAIN[index - 1].at} to={link.at} lift={-0.35} colour={palette.caseDoc} progress={progressAt(t, TRACE_AT + 0.6 + index * 0.9, 0.8)} />}
