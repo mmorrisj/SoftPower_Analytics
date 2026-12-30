@@ -46,10 +46,9 @@ from typing import Any, Iterable, Optional
 
 logger = logging.getLogger(__name__)
 
-# Models are env-tunable; salience is a cheap boolean gate, extraction does the
-# heavy lifting. Both route through gai()'s GAI_DEFAULT_SOURCE backend.
-SALIENCE_MODEL = os.getenv("ATOM_SALIENCE_MODEL", "gpt-4o-mini")
-EXTRACTION_MODEL = os.getenv("ATOM_EXTRACTION_MODEL", "gpt-4o-mini")
+# The models in use, each env-tunable. Both route through gai()'s GAI_DEFAULT_SOURCE backend.
+SALIENCE_MODEL = os.getenv("ATOM_SALIENCE_MODEL", "gpt-5")
+EXTRACTION_MODEL = os.getenv("ATOM_EXTRACTION_MODEL", "gpt-5-nano")
 
 RESULTS_FLUSH_EVERY = 25
 PROMPT_ID = "atom_pipeline_extraction"

@@ -4,10 +4,12 @@ Cost estimation utilities for OpenAI Batch API processing.
 Provides functions to estimate costs for batch processing jobs based on
 token counts and pricing models.
 
-OpenAI Batch API Pricing (as of 2025):
+OpenAI Batch API Pricing (GPT-5 rates checked December 2026):
 - 50% discount compared to synchronous API
-- gpt-4o-mini: $0.15/1M input tokens, $0.60/1M output tokens (batch)
-- gpt-4o: $2.50/1M input tokens, $10.00/1M output tokens (batch)
+- See BATCH_PRICING for the batch rates per model
+
+GPT-5 models bill their hidden reasoning as output, often more than the visible answer. Raise
+avg_output_tokens for them, or the estimate will be far too low.
 """
 import tiktoken
 from typing import Dict, List
@@ -15,6 +17,18 @@ from typing import Dict, List
 
 # Pricing per 1M tokens (Batch API - 50% discount applied)
 BATCH_PRICING = {
+    'gpt-5': {
+        'input': 0.625,  # $0.625 per 1M input tokens
+        'output': 5.00,  # $5.00 per 1M output tokens
+    },
+    'gpt-5-mini': {
+        'input': 0.125,  # $0.125 per 1M input tokens
+        'output': 1.00,  # $1.00 per 1M output tokens
+    },
+    'gpt-5-nano': {
+        'input': 0.025,  # $0.025 per 1M input tokens
+        'output': 0.20,  # $0.20 per 1M output tokens
+    },
     'gpt-4o-mini': {
         'input': 0.075,  # $0.075 per 1M input tokens
         'output': 0.30,  # $0.30 per 1M output tokens

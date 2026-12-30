@@ -26,6 +26,7 @@ if env_path.exists():
     load_dotenv(env_path)
 
 from shared.database.database import get_session
+from shared.utils.llm_params import completion_params
 from shared.utils.provenance import is_third_party, is_unknown, provenance_summary
 from shared.cache.redis_cache import cache, init_cache, get_cache
 from shared.models.models import (
@@ -3707,17 +3708,13 @@ def proxy_gai_query(input: QueryInput):
             raise HTTPException(status_code=500, detail="No OpenAI API key configured")
 
         client = OpenAI(api_key=api_key)
-        # gpt-5 family only supports temperature=1; use 0.4 for older models
-        extra_params = {}
-        if not input.model.startswith("gpt-5"):
-            extra_params["temperature"] = 0.4
         completion = client.chat.completions.create(
             model=input.model,
             messages=[
                 {"role": "system", "content": input.sys_prompt},
                 {"role": "user", "content": input.prompt},
             ],
-            **extra_params,
+            **completion_params(input.model, temperature=0.4),
         )
         content = completion.choices[0].message.content
         try:
@@ -3790,14 +3787,10 @@ async def proxy_chat(input: ProxyChatInput):
              or 'gpt-4.1-mini')
 
     def _completion_kwargs(target_model: str) -> dict:
-        kwargs: dict = {"model": target_model, "messages": input.messages}
-        # gpt-5 family rejects temperature != 1 and max_tokens (same guard as
-        # /proxy_query and /proxy_query_stream); it takes max_completion_tokens.
-        if target_model.startswith("gpt-5"):
-            kwargs["max_completion_tokens"] = input.max_tokens
-        else:
-            kwargs["temperature"] = input.temperature
-            kwargs["max_tokens"] = input.max_tokens
+        kwargs: dict = {
+            "model": target_model, "messages": input.messages,
+            **completion_params(target_model, input.temperature, input.max_tokens),
+        }
         if input.tools:
             kwargs["tools"] = input.tools
             kwargs["tool_choice"] = input.tool_choice or "auto"
@@ -3886,7 +3879,7 @@ def proxy_gai_query_stream(input: StreamQueryInput):
             client = _OpenAI(base_url=litellm_url, api_key=litellm_bearer)
             return client.chat.completions.create(
                 model=litellm_model, messages=messages, stream=True,
-                temperature=input.temperature, max_tokens=input.max_tokens
+                **completion_params(litellm_model, input.temperature, input.max_tokens),
             )
 
         env = os.getenv('ENV', 'development').lower()
@@ -3898,12 +3891,12 @@ def proxy_gai_query_stream(input: StreamQueryInput):
             if azure_endpoint and azure_key:
                 client = _AzureOpenAI(
                     azure_endpoint=azure_endpoint, api_key=azure_key,
-                    api_version="2024-08-01-preview"
+                    api_version=os.getenv('AZURE_OPENAI_API_VERSION', '2024-08-01-preview'),
                 )
                 deployment = os.getenv('AZURE_OPENAI_DEPLOYMENT', input.model)
                 return client.chat.completions.create(
                     model=deployment, messages=messages, stream=True,
-                    temperature=input.temperature, max_tokens=input.max_tokens
+                    **completion_params(deployment, input.temperature, input.max_tokens),
                 )
 
         # OpenAI (fallback)
@@ -3912,12 +3905,9 @@ def proxy_gai_query_stream(input: StreamQueryInput):
             raise HTTPException(status_code=500, detail="No OpenAI API key configured")
 
         client = _OpenAI(api_key=api_key)
-        extra_params = {}
-        if not input.model.startswith("gpt-5"):
-            extra_params["temperature"] = input.temperature
         return client.chat.completions.create(
             model=input.model, messages=messages, stream=True,
-            max_tokens=input.max_tokens, **extra_params
+            **completion_params(input.model, input.temperature, input.max_tokens),
         )
 
     def event_generator():

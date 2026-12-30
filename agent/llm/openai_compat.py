@@ -26,6 +26,7 @@ import os
 from typing import Any
 
 from agent.llm.provider import LLMMessage, LLMResponse, Provider, ToolCall
+from shared.utils.llm_params import completion_params
 
 
 def _resolve_api_key() -> str | None:
@@ -161,8 +162,7 @@ class OpenAICompatProvider(Provider):
         kwargs: dict[str, Any] = {
             "model": self.model,
             "messages": api_messages,
-            "temperature": temperature,
-            "max_tokens": max_tokens,
+            **completion_params(self.model, temperature, max_tokens),
         }
         if tools:
             kwargs["tools"] = tools

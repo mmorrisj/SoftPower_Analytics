@@ -32,6 +32,7 @@ Environment Variables:
 
 import os
 import json
+import re
 import tempfile
 from pathlib import Path
 from typing import Optional, List
@@ -44,6 +45,24 @@ from pydantic import BaseModel
 # The enterprise gateway passes the caller's JWT in this header. The LiteLLM
 # endpoint authenticates by that JWT (no API key needed in production).
 ENTERPRISE_JWT_HEADER = "x-kiosk-gateway-jwt"
+
+# This file runs by itself on hosts without the repo's packages, so it carries a copy of
+# shared/utils/llm_params.py. tests/test_llm_params.py checks that the two agree.
+_REASONING_MODEL = re.compile(r"gpt-?5|(?:^|[/_-])o[1-9](?:$|[_-])", re.IGNORECASE)
+REASONING_HEADROOM = int(os.getenv("LLM_REASONING_HEADROOM", "16000"))
+
+
+def completion_params(model, temperature=None, max_tokens=None):
+    """Request settings in the form this model accepts. GPT-5 and the o-series take no
+    temperature, and need room for hidden reasoning on top of the visible answer."""
+    if model and _REASONING_MODEL.search(model):
+        return {} if max_tokens is None else {"max_completion_tokens": max_tokens + REASONING_HEADROOM}
+    params = {}
+    if temperature is not None:
+        params["temperature"] = temperature
+    if max_tokens is not None:
+        params["max_tokens"] = max_tokens
+    return params
 
 # Load .env file if python-dotenv is available
 try:
@@ -173,7 +192,7 @@ def proxy_query(input: QueryInput, request: Request = None):
                     {"role": "system", "content": input.sys_prompt},
                     {"role": "user", "content": input.prompt},
                 ],
-                temperature=0.3,
+                **completion_params(litellm_model, temperature=0.3),
             )
             content = completion.choices[0].message.content
             return _parse_response(content)
@@ -203,8 +222,7 @@ def proxy_query(input: QueryInput, request: Request = None):
                     {"role": "system", "content": input.sys_prompt},
                     {"role": "user", "content": input.prompt},
                 ],
-                temperature=0.3,
-                max_tokens=4000,
+                **completion_params(deployment, temperature=0.3, max_tokens=4000),
             )
             content = completion.choices[0].message.content
             return _parse_response(content)
@@ -228,7 +246,7 @@ def proxy_query(input: QueryInput, request: Request = None):
             {"role": "system", "content": input.sys_prompt},
             {"role": "user", "content": input.prompt},
         ],
-        temperature=0.3,
+        **completion_params(input.model, temperature=0.3),
     )
     content = completion.choices[0].message.content
     return _parse_response(content)
@@ -279,7 +297,7 @@ def proxy_query_stream(input: StreamQueryInput, request: Request = None):
             client = _OpenAI(base_url=litellm_url, api_key=litellm_bearer)
             return client.chat.completions.create(
                 model=litellm_model, messages=messages, stream=True,
-                temperature=input.temperature, max_tokens=input.max_tokens,
+                **completion_params(litellm_model, input.temperature, input.max_tokens),
             )
 
         env = os.getenv('ENV', 'development').lower()
@@ -293,17 +311,16 @@ def proxy_query_stream(input: StreamQueryInput, request: Request = None):
             deployment = os.getenv('AZURE_OPENAI_DEPLOYMENT', input.model)
             return client.chat.completions.create(
                 model=deployment, messages=messages, stream=True,
-                temperature=input.temperature, max_tokens=input.max_tokens,
+                **completion_params(deployment, input.temperature, input.max_tokens),
             )
 
         api_key = os.getenv('OPENAI_PROJ_API') or os.getenv('OPENAI_API_KEY')
         if not api_key:
             raise HTTPException(status_code=500, detail="No LLM credential configured")
         client = _OpenAI(api_key=api_key)
-        extra = {} if input.model.startswith("gpt-5") else {"temperature": input.temperature}
         return client.chat.completions.create(
             model=input.model, messages=messages, stream=True,
-            max_tokens=input.max_tokens, **extra,
+            **completion_params(input.model, input.temperature, input.max_tokens),
         )
 
     def event_generator():
@@ -358,14 +375,8 @@ async def proxy_chat(input: ProxyChatInput, request: Request = None):
              or 'gpt-4.1-mini')
 
     def _completion_kwargs(target_model):
-        # gpt-5 family rejects temperature != 1 and max_tokens; it takes
-        # max_completion_tokens instead (same guard as /proxy_query_stream).
-        kwargs = {"model": target_model, "messages": input.messages}
-        if target_model.startswith("gpt-5"):
-            kwargs["max_completion_tokens"] = input.max_tokens
-        else:
-            kwargs["temperature"] = input.temperature
-            kwargs["max_tokens"] = input.max_tokens
+        kwargs = {"model": target_model, "messages": input.messages,
+                  **completion_params(target_model, input.temperature, input.max_tokens)}
         if input.tools:
             kwargs["tools"] = input.tools
             kwargs["tool_choice"] = input.tool_choice or "auto"

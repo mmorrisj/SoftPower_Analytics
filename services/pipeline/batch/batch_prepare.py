@@ -49,6 +49,7 @@ sys.path.insert(0, str(project_root))
 
 from sqlalchemy import text
 from shared.database.database import get_session
+from shared.utils.llm_params import completion_params, is_reasoning_model
 from shared.models.models import (
     EventCluster, Document, InitiatingCountry, RecipientCountry,
     RawEntity, EntityCluster, EntityTypeEnum
@@ -3201,7 +3202,7 @@ def generate_batch_requests(
         List of batch request dictionaries in OpenAI format
     """
     batch_requests = []
-    temperature = TEMPERATURE_BY_JOB_TYPE.get(job_type, DEFAULT_TEMPERATURE)
+    sampling = completion_params(model, temperature=TEMPERATURE_BY_JOB_TYPE.get(job_type, DEFAULT_TEMPERATURE))
     response_format = get_response_format_for_job_type(job_type)
 
     if job_type == JOB_TYPE_CLUSTER_DECONFLICT:
@@ -3216,7 +3217,7 @@ def generate_batch_requests(
                 "body": {
                     "model": model,
                     "messages": prompt_data["messages"],
-                    "temperature": temperature,
+                    **sampling,
                     "response_format": response_format
                 }
             })
@@ -3234,7 +3235,7 @@ def generate_batch_requests(
                 "body": {
                     "model": model,
                     "messages": prompt_data["messages"],
-                    "temperature": temperature,
+                    **sampling,
                     "response_format": response_format
                 }
             })
@@ -3252,7 +3253,7 @@ def generate_batch_requests(
                 "body": {
                     "model": model,
                     "messages": prompt_data["messages"],
-                    "temperature": temperature,
+                    **sampling,
                     "response_format": response_format
                 }
             })
@@ -3270,7 +3271,7 @@ def generate_batch_requests(
                 "body": {
                     "model": model,
                     "messages": prompt_data["messages"],
-                    "temperature": temperature,
+                    **sampling,
                     "response_format": response_format
                 }
             })
@@ -3287,7 +3288,7 @@ def generate_batch_requests(
                 "body": {
                     "model": model,
                     "messages": prompt_data["messages"],
-                    "temperature": temperature,
+                    **sampling,
                     "response_format": response_format
                 }
             })
@@ -3305,7 +3306,7 @@ def generate_batch_requests(
                 "body": {
                     "model": model,
                     "messages": prompt_data["messages"],
-                    "temperature": temperature,
+                    **sampling,
                     "response_format": response_format
                 }
             })
@@ -3323,7 +3324,7 @@ def generate_batch_requests(
                 "body": {
                     "model": model,
                     "messages": prompt_data["messages"],
-                    "temperature": temperature,
+                    **sampling,
                     "response_format": response_format
                 }
             })
@@ -3341,7 +3342,7 @@ def generate_batch_requests(
                 "body": {
                     "model": model,
                     "messages": prompt_data["messages"],
-                    "temperature": temperature,
+                    **sampling,
                     "response_format": response_format
                 }
             })
@@ -3362,7 +3363,7 @@ def generate_batch_requests(
                 "body": {
                     "model": model,
                     "messages": prompt_data["messages"],
-                    "temperature": temperature,
+                    **sampling,
                     "response_format": response_format
                 }
             })
@@ -3383,7 +3384,7 @@ def generate_batch_requests(
                 "body": {
                     "model": model,
                     "messages": prompt_data["messages"],
-                    "temperature": temperature,
+                    **sampling,
                     "response_format": response_format
                 }
             })
@@ -3404,7 +3405,7 @@ def generate_batch_requests(
                 "body": {
                     "model": model,
                     "messages": prompt_data["messages"],
-                    "temperature": temperature,
+                    **sampling,
                     "response_format": response_format
                 }
             })
@@ -3425,7 +3426,7 @@ def generate_batch_requests(
                 "body": {
                     "model": model,
                     "messages": prompt_data["messages"],
-                    "temperature": temperature,
+                    **sampling,
                     "response_format": response_format
                 }
             })
@@ -3443,7 +3444,7 @@ def generate_batch_requests(
                 "body": {
                     "model": model,
                     "messages": prompt_data["messages"],
-                    "temperature": temperature,
+                    **sampling,
                     "response_format": response_format
                 }
             })
@@ -3460,7 +3461,7 @@ def generate_batch_requests(
                 "body": {
                     "model": model,
                     "messages": prompt_data["messages"],
-                    "temperature": temperature,
+                    **sampling,
                     "response_format": response_format
                 }
             })
@@ -3480,7 +3481,7 @@ def generate_batch_requests(
                 "body": {
                     "model": model,
                     "messages": prompt_data["messages"],
-                    "temperature": temperature,
+                    **sampling,
                     "response_format": response_format
                 }
             })
@@ -3497,7 +3498,7 @@ def generate_batch_requests(
                 "body": {
                     "model": model,
                     "messages": prompt_data["messages"],
-                    "temperature": temperature,
+                    **sampling,
                     "response_format": response_format
                 }
             })
@@ -3519,7 +3520,7 @@ def generate_batch_requests(
                 "body": {
                     "model": model,
                     "messages": prompt_data["messages"],
-                    "temperature": temperature,
+                    **sampling,
                     "response_format": response_format
                 }
             })
@@ -3537,7 +3538,7 @@ def generate_batch_requests(
                 "body": {
                     "model": model,
                     "messages": prompt_data["messages"],
-                    "temperature": temperature,
+                    **sampling,
                     "response_format": response_format
                 }
             })
@@ -3937,6 +3938,8 @@ def main():
             print(f"  Estimated input cost: ${cost_estimate['input_cost']:.4f}")
             print(f"  Estimated output cost: ${cost_estimate['output_cost']:.4f}")
             print(f"  Estimated total cost: ${cost_estimate['total_cost']:.4f}")
+            if is_reasoning_model(model):
+                print("  Expect more: hidden reasoning is billed as output and isn't in this estimate")
 
             total_cost += cost_estimate['total_cost']
 

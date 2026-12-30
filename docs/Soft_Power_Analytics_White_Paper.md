@@ -2082,7 +2082,7 @@ This section validates claimed capabilities against actual implementation status
 | Claimed | Actual Implementation | Evidence |
 |---------|----------------------|----------|
 | GPT-5 nano for extraction | ✅ Implemented | Set per deployment; recorded per document in `documents.gai_engine` |
-| GPT-5 for salience | ✅ Implemented | Set per deployment (`ATOM_SALIENCE_MODEL`) |
+| GPT-5 for salience | ✅ Implemented | Default in `atom_pipeline.py`; override with `ATOM_SALIENCE_MODEL` |
 | Sentence Transformers | ✅ Implemented | **Nomic Embed Text v1.5** for retrieval; MiniLM cross-encoder as reranker (earlier versions of this paper mis-cited MiniLM-L6-v2 as the retrieval model — corrected as of v4.0/v5.0) |
 | HDBSCAN clustering | ⚠️ Not in production | DBSCAN used; HDBSCAN only in `_archive/` |
 | DistilBERT distillation | ⚠️ Evaluated only | F1=0.81 reported; no deployed model found |

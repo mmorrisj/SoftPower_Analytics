@@ -8,6 +8,7 @@ import ast
 from openai import AzureOpenAI
 import boto3
 from botocore.exceptions import ClientError
+from shared.utils.llm_params import completion_params
 # import pandas as pd
 from functools import wraps
 from sqlalchemy import text
@@ -201,12 +202,8 @@ def fetch_gai_response(sys_prompt,prompt,model):
                 "content": user_prompt,
             }
         ],
-        max_completion_tokens=5000,
-        temperature=0.3,
-        top_p=1.0,
-        frequency_penalty=0.0,
-        presence_penalty=0.0,
-        model=deployment
+        model=deployment,
+        **completion_params(deployment, temperature=0.3, max_tokens=5000),
     )
     return response.choices[0].message.content
 
@@ -285,8 +282,7 @@ def gai(sys_prompt, user_prompt, model="gpt-4o-mini", source=None, use_proxy=Non
                     {"role": "system", "content": sys_prompt},
                     {"role": "user", "content": user_prompt}
                 ],
-                temperature=0.3,
-                max_tokens=4000
+                **completion_params(deployment, temperature=0.3, max_tokens=4000),
             )
 
             content = completion.choices[0].message.content
@@ -353,7 +349,7 @@ def gai(sys_prompt, user_prompt, model="gpt-4o-mini", source=None, use_proxy=Non
                     {"role": "system", "content": sys_prompt},
                     {"role": "user", "content": user_prompt},
                 ],
-                temperature=0.3,
+                **completion_params(litellm_model, temperature=0.3),
             )
             content = completion.choices[0].message.content
 
