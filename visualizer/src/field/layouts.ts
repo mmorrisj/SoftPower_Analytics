@@ -1,5 +1,6 @@
 import { ACTORS, CASE_EVENT, LOOK_ALIKE_EVENT, SPLIT_DAY, type Actor, type Corpus, type Doc } from '../data/corpus';
 import { number } from '../data/facts';
+import { agentAsks } from '../data/illustrative';
 import type { LayoutId, Vec3 } from '../scenes/types';
 import { palette } from '../theme';
 
@@ -41,6 +42,8 @@ export const LAYOUTS = [
   'actorsCorroborated',
   'actorsCase',
   'outputs',
+  'outputsAsked',
+  'outputsAskedAgain',
 ] as const satisfies readonly LayoutId[];
 
 // Places the scenes also need, to draw their own forms around the documents.
@@ -71,14 +74,22 @@ export const ENTITY_NODES: readonly Vec3[] = [
   [2.6, -1.7, 0],
   [-2.6, -1.7, 0],
 ];
-export const OUTPUT_NODES: readonly Vec3[] = [
-  [-5.4, 0, 0],
-  [-1.8, 0, 0],
-  [1.8, 0, 0],
-  [5.4, 0, 0],
-];
-/** The destination the case's documents flow to in the last scene: the reports. */
-export const REPORTS_NODE = 1;
+/**
+ * What the pipeline has built, as the data sources the last scene draws on,
+ * each with the agent tool that reads it (agent/README.md).
+ */
+export const SOURCES = [
+  { name: 'verified reports', tool: 'search_insight_reports' },
+  { name: 'provenance', tool: 'provenance_stats' },
+  { name: 'initiatives', tool: 'initiative_ledger' },
+  { name: 'events', tool: 'event_timeline' },
+  { name: 'entities', tool: 'entity_graph' },
+  { name: 'documents', tool: 'document_search' },
+] as const;
+export const SOURCE_RADIUS = 0.95;
+export const SOURCE_NODES: readonly Vec3[] = SOURCES.map((_, index) => [-6.5 + index * 2.6, 0, 0]);
+/** A source the agent did not call for the question in hand is dimmed to this. */
+const UNCALLED = 0.1;
 export const COLUMN = { floor: -3.3, tallest: 6.4, across: 8, deep: 2, cell: 0.2, xs: [-5.4, -1.8, 1.8, 5.4] };
 /** Left to right, by raw volume and then by corroborated volume, as published. */
 export const RAW_ORDER: readonly Actor[] = ['Iran', 'Turkey', 'China', 'Russia'];
@@ -252,10 +263,20 @@ function place(id: LayoutId, d: Doc, corpus: Corpus, r: Ranks): DocState {
       const [cx, cy, cz] = inColumn(r.thirdParty[d.i], x, perLayer);
       return id === 'actorsCase' ? drawn(d, cx, cy, cz, d.actor === 'China' ? 0.7 : 0.3) : state(cx, cy, cz, DOCUMENT, 0.7);
     }
-    case 'outputs': {
-      const node = OUTPUT_NODES[d.caseDoc ? REPORTS_NODE : d.i % OUTPUT_NODES.length];
-      const radius = 0.25 + 0.95 * Math.sqrt(d.a);
-      return drawn(d, node[0] + Math.cos(TAU * d.b) * radius, node[1] + Math.sin(TAU * d.b) * radius, (d.c - 0.5) * 0.6, 0.55);
+    case 'outputs':
+    case 'outputsAsked':
+    case 'outputsAskedAgain': {
+      // The case sits in the sources the first question calls, because that question is about the case.
+      const first = agentAsks[0].sources;
+      const source = d.caseDoc ? first[caseRank(corpus, d) % first.length] : d.i % SOURCE_NODES.length;
+      const node = SOURCE_NODES[source];
+      const radius = (0.18 + 0.7 * Math.sqrt(d.a)) * SOURCE_RADIUS;
+      const called = id === 'outputs' || agentAsks[id === 'outputsAsked' ? 0 : 1].sources.some((index) => index === source);
+      const x = node[0] + Math.cos(TAU * d.b) * radius;
+      const y = node[1] + Math.sin(TAU * d.b) * radius;
+      const z = (d.c - 0.5) * 0.6;
+      // A source that is not called goes dark whole, the case in it included.
+      return called ? drawn(d, x, y, z, 0.6) : state(x, y, z, d.caseDoc ? CASE : DOCUMENT, UNCALLED);
     }
     default:
       return HIDDEN;

@@ -1,9 +1,9 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PerspectiveCamera, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { facts, number, SCOPE_NOTE } from '../data/facts';
-import { LAYOUTS } from '../field/layouts';
+import { LAYOUTS, SOURCES } from '../field/layouts';
 import { fovForAspect } from '../scene/Stage';
 import { look, timings } from '../theme';
 import { stepEnd } from '../timeline/playback';
@@ -71,6 +71,26 @@ describe('the story', () => {
   it.each(steps)('$name shows no figure that is not a published fact', ({ step }) => {
     for (const text of [step.caption, ...panelText(step.panel)]) {
       for (const figure of figures(text)) expect(published.has(figure), `"${figure}" in "${text}" is not in facts.ts`).toBe(true);
+    }
+  });
+
+  it('ends on the two ways out: the fixed report workflow, then the agent choosing its sources', () => {
+    const last = scenes[scenes.length - 1];
+    expect(last.steps.map((step) => step.id)).toEqual(['two', 'workflow', 'agent', 'another', 'doctrine', 'trace']);
+    const text = (id: string) => JSON.stringify(last.steps.find((step) => step.id === id)!.panel);
+    expect(text('workflow')).toContain(facts.reportStages.value);
+    expect(text('workflow')).toContain('/api/agent/workflows/report/stream');
+    expect(text('agent')).toContain('/api/agent/converse/stream');
+    expect(last.steps.find((step) => step.id === 'agent')!.panel.example).toBeDefined();
+    expect(last.steps.find((step) => step.id === 'another')!.panel.example).toBeDefined();
+  });
+
+  it('names only agent tools that exist in the repository', () => {
+    const tools = new Set(readdirSync(resolve(root, 'agent/tools')).map((file) => file.replace(/\.py$/, '')));
+    const readme = readFileSync(resolve(root, 'agent/README.md'), 'utf8');
+    for (const source of SOURCES) {
+      expect(readme, source.tool).toContain(`\`${source.tool}\``);
+      expect(tools.has(source.tool) || source.tool === 'search_insight_reports', source.tool).toBe(true);
     }
   });
 

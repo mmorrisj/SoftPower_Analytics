@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { buildCorpus, SPLIT_DAY, CASE_EVENT, LOOK_ALIKE_EVENT } from '../data/corpus';
 import { number } from '../data/facts';
-import { COLUMN, FIELDS, LAYOUTS, layoutOf, stateOf, type DocState, ENTITY_NODES } from './layouts';
+import { COLUMN, FIELDS, LAYOUTS, layoutOf, stateOf, type DocState, ENTITY_NODES, SOURCE_NODES } from './layouts';
+import { agentAsks } from '../data/illustrative';
 
 const corpus = buildCorpus(2000);
 const all = (id: (typeof LAYOUTS)[number]): DocState[] => corpus.docs.map((d) => stateOf(layoutOf(id, corpus), d.i));
@@ -22,7 +23,8 @@ describe('layouts', () => {
 
   const COLUMNS = ['actorsRaw', 'actorsMarked', 'actorsCorroborated'];
 
-  it.each(LAYOUTS)('%s keeps the case in sight', (id) => {
+  // The agent's second question is not about the case, so its sources go dark there, the case with them.
+  it.each(LAYOUTS.filter((id) => id !== 'outputsAskedAgain'))('%s keeps the case in sight', (id) => {
     for (const d of corpus.docs) if (d.caseDoc) expect(stateOf(layoutOf(id, corpus), d.i).alpha).toBeGreaterThan(0.5);
   });
 
@@ -90,6 +92,37 @@ describe('layouts', () => {
     for (const node of ENTITY_NODES) {
       const near = corpus.docs.filter((d) => d.caseDoc && Math.hypot(states[d.i].x - node[0], states[d.i].y - node[1]) < 1.5);
       expect(near.length).toBeGreaterThan(5);
+    }
+  });
+
+  it('gathers documents at every data source in the last scene', () => {
+    const states = all('outputs');
+    for (const node of SOURCE_NODES) {
+      const near = corpus.docs.filter((d) => d.salient && Math.hypot(states[d.i].x - node[0], states[d.i].y - node[1]) < 1.2);
+      expect(near.length).toBeGreaterThan(40);
+    }
+  });
+
+  it.each([
+    ['outputsAsked', 0],
+    ['outputsAskedAgain', 1],
+  ] as const)('%s dims the sources the agent did not call for that question', (id, ask) => {
+    const states = all(id);
+    const called = agentAsks[ask].sources;
+    SOURCE_NODES.forEach((node, index) => {
+      const here = corpus.docs.filter((d) => d.salient && !d.caseDoc && Math.hypot(states[d.i].x - node[0], states[d.i].y - node[1]) < 1.2);
+      const bright = here.filter((d) => states[d.i].alpha > 0.4).length;
+      expect(bright, `source ${index}`).toBe(called.includes(index) ? here.length : 0);
+      const caseHere = corpus.docs.filter((d) => d.caseDoc && Math.hypot(states[d.i].x - node[0], states[d.i].y - node[1]) < 1.2);
+      if (!called.includes(index)) for (const d of caseHere) expect(states[d.i].alpha, `case in source ${index}`).toBeLessThan(0.4);
+    });
+  });
+
+  it('puts the case only in sources the first question calls, since that question is about the case', () => {
+    const states = all('outputs');
+    for (const d of corpus.docs.filter((doc) => doc.caseDoc)) {
+      const at = SOURCE_NODES.findIndex((node) => Math.hypot(states[d.i].x - node[0], states[d.i].y - node[1]) < 1.2);
+      expect(agentAsks[0].sources).toContain(at);
     }
   });
 

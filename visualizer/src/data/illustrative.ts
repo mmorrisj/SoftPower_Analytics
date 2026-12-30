@@ -107,3 +107,38 @@ export const relationshipExample = illus<Example>({
 });
 
 export const question = word('What did China and Jordan agree in August?');
+
+/**
+ * Two questions an analyst might put to the agent, and the data sources it
+ * might call for each. `sources` are indexes into SOURCES in field/layouts.ts.
+ * The first question is about the case, so the case's documents sit in its sources.
+ */
+export const agentAsks = [
+  illus({
+    text: question.text,
+    sources: [2, 3, 5],
+    example: illus<Example>({
+      title: 'One question, and what the agent calls',
+      rows: [
+        ['question', question.text],
+        ['initiative_ledger', 'named initiatives between the two that pass the corroboration gate'],
+        ['event_timeline', 'what happened that month, in order'],
+        ['document_search', 'the articles themselves, by hybrid search'],
+      ],
+      note: 'It does not call the provenance or entity tools: this question does not need them.',
+    }),
+  }),
+  illus({
+    text: 'Is most coverage of Iran written by Iran?',
+    sources: [0, 1],
+    example: illus<Example>({
+      title: 'Another question, other sources',
+      rows: [
+        ['question', 'Is most coverage of Iran written by Iran?'],
+        ['search_insight_reports', 'whether a verified report already answers it'],
+        ['provenance_stats', 'the split between self-reported and third-party coverage'],
+      ],
+      note: 'No article search this time: the answer is a measured share, not a passage.',
+    }),
+  }),
+] as const;
