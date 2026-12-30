@@ -132,6 +132,8 @@ Qatar's overall leader on the registered basis.)*
   structures both actors' regional behavior.
 
 ## Method & artifacts
+
+The reports were generated with Claude Fable.
 - Charts plot corroborated metrics with raw shown for contrast; underlying numbers are persisted
   as sibling CSVs in each report's `assets/`.
 - Derived analytics (provenance normalization, cross-actor tensor, entity graph, event-entity

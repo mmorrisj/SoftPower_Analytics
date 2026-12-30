@@ -379,7 +379,7 @@ API contract) is a documented architectural trade-off discussed in the
 | Backend | SQLAlchemy 2.0, FastAPI |
 | Database | PostgreSQL + pgvector |
 | Frontend | React + TypeScript + Vite (primary), Streamlit (analytics) |
-| AI/ML | OpenAI GPT models (gpt-4o, gpt-4o-mini, gpt-4.1), sentence-transformers |
+| AI/ML | OpenAI GPT models (gpt-5-nano, gpt-4o, gpt-4o-mini, gpt-4.1), sentence-transformers |
 | Clustering | DBSCAN with cosine distance |
 | Infrastructure | Docker Compose, Alembic migrations, APScheduler |
 | Storage | AWS S3, Redis (caching) |
@@ -469,7 +469,7 @@ Stage 3: Materiality Scoring
 Document holdings are queried and run through GPT-4o-mini on ingest to detect articles relevant to the soft power project.
 
 #### Step 2: Extraction Run
-Salient articles are run through an extraction prompt using GPT-4o which:
+Salient articles are run through an extraction prompt, currently using GPT-5 nano (each document records the model that read it in `documents.gai_engine`), which:
 - Categorizes articles according to the soft power schema
 - Creates distilled versions containing only relevant content
 - Identifies initiating and recipient countries
@@ -1644,7 +1644,8 @@ described in [Source Provenance and Bias Control](#source-provenance-and-bias-co
 
 ### The Agentic Investigation Pipeline
 
-Reports are not generated in a single LLM pass over summary tables. An agentic harness runs
+The insight reports were generated with Claude Fable, not in a single LLM pass over summary
+tables. An agentic harness runs
 a **hypothesis-driven investigation** with direct read access to the raw data (SQL, vector
 search, the entity graph):
 
@@ -1704,7 +1705,7 @@ static files:
 | Task | Model |
 |------|-------|
 | Salience filtering | GPT-4o-mini |
-| Full extraction | GPT-4o |
+| Full extraction | GPT-5 nano |
 | Deduplication, sourcing, clustering | GPT-4.1 |
 
 **Open-source embeddings** (Nomic Embed Text v1.5 for retrieval, with a MiniLM cross-encoder reranker) significantly reduced token costs.
@@ -1750,7 +1751,7 @@ The Soft Power Analytics platform was designed with deliberate attention to esta
 | Practice | Implementation | Benefit |
 |----------|----------------|---------|
 | **Human-in-the-Loop (HITL)** | SME review step for event consolidation, alert acknowledgment, entity verification | Catches AI errors while building analyst trust |
-| **Model Tiering** | GPT-4o-mini for salience, GPT-4o for extraction, GPT-4.1 for complex reasoning | Optimizes cost/performance tradeoff |
+| **Model Tiering** | GPT-4o-mini for salience, GPT-5 nano for extraction, GPT-4.1 for complex reasoning | Optimizes cost/performance tradeoff |
 | **Structured Output Enforcement** | JSON schema constraints with examples in prompts | Reliable parsing, reduced post-processing errors |
 | **Iterative Prompt Refinement** | Verbose prompts with explicit instructions evolved through testing | Consistent, predictable model behavior |
 | **Knowledge Distillation** | DistilBERT evaluated on GPT-4o labels (contingency option) | Potential for reduced costs if API becomes prohibitive |
@@ -2078,7 +2079,7 @@ This section validates claimed capabilities against actual implementation status
 
 | Claimed | Actual Implementation | Evidence |
 |---------|----------------------|----------|
-| GPT-4o for extraction | ✅ Implemented | `server/main.py`: model parameter defaults |
+| GPT-5 nano for extraction | ✅ Implemented | Set per deployment; recorded per document in `documents.gai_engine` |
 | GPT-4o-mini for salience | ✅ Implemented | `services/pipeline/batch/utils/cost_estimator.py` |
 | Sentence Transformers | ✅ Implemented | **Nomic Embed Text v1.5** for retrieval; MiniLM cross-encoder as reranker (earlier versions of this paper mis-cited MiniLM-L6-v2 as the retrieval model — corrected as of v4.0/v5.0) |
 | HDBSCAN clustering | ⚠️ Not in production | DBSCAN used; HDBSCAN only in `_archive/` |
@@ -2419,7 +2420,7 @@ The system has evolved from a document categorization tool to a comprehensive so
 
 | Capability | Technology | Purpose |
 |------------|------------|---------|
-| Document Categorization | GPT-4o + custom prompts | Classify and extract soft power activities |
+| Document Categorization | GPT-5 nano + custom prompts | Classify and extract soft power activities |
 | Event Consolidation | GPT-4.1 + embeddings | Group related coverage into unique events |
 | Entity Extraction | GPT-4o-mini + validation | Identify actors and organizations |
 | Relationship Mapping | GPT-4o-mini + aggregation | Build network graph of interactions |

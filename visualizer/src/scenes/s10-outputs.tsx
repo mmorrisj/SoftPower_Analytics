@@ -236,6 +236,7 @@ export const outputs: SceneScript = {
         title: 'Traceability',
         rows: [
           ['kept at every stage', 'the ids of the source articles'],
+          ['reports written with', 'Claude Fable'],
           ['published assessments', `${say('findings')} findings put to adversarial verification: ${say('revised')} revised, ${say('refuted')} refuted`],
         ],
         code: 'report finding\n  -> canonical_events\n  -> daily_event_mentions.doc_ids\n  -> documents',

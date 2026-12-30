@@ -81,7 +81,8 @@ export const extract: SceneScript = {
       panel: {
         title: 'Extraction',
         rows: [
-          ['model', 'a GPT-4o model with the extraction prompt'],
+          ['model', 'GPT-5 nano with the extraction prompt'],
+          ['recorded in', 'documents.gai_engine, for every document'],
           ['categories', `${say('categories')} instrument categories`],
           ['initiators', `${say('initiators')} initiating powers, the United States among them`],
           ['recipients', `${say('recipients')}-state recipient configuration`],

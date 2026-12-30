@@ -18,6 +18,7 @@ OUTPUT:
        with the share as the reports publish it beside the share from own outlets alone.
     2. Per actor: the outlets behind the "own" documents, largest first.
     3. How many documents are left at each stage, from the whole corpus to the reports' scope.
+    4. Which model extracted how many documents, and over what dates.
 """
 import argparse
 import sys
@@ -71,6 +72,12 @@ FUNNEL = f"""
 """
 
 
+MODELS = """
+    SELECT coalesce(gai_engine, '(not recorded)') AS model, count(*) AS docs, min(date) AS first, max(date) AS last
+    FROM documents GROUP BY 1 ORDER BY docs DESC
+"""
+
+
 def main() -> None:
     import yaml
     from sqlalchemy import text
@@ -103,6 +110,10 @@ def main() -> None:
         print("\n3. Documents left at each stage")
         for stage, count in session.execute(text(FUNNEL), scope).mappings().one().items():
             print(f"    {count:>9,}  {stage}")
+
+        print("\n4. Extraction model recorded on each document (dates are the articles' own)")
+        for r in session.execute(text(MODELS)):
+            print(f"    {r.docs:>9,}  {r.model}  {r.first} to {r.last}")
 
 
 if __name__ == "__main__":
