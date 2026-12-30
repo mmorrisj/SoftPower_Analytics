@@ -1,6 +1,6 @@
 import type { CameraPose, Step, Timed, Vec3 } from '../scenes/types';
 import { timings } from '../theme';
-import { easeInOut, progressAt } from './easing';
+import { clamp01, easeInOut, progressAt } from './easing';
 
 export interface Place {
   /** Index into the list of scenes. */
@@ -80,6 +80,13 @@ export function settledTime(scene: Timed, t: number): number {
 /** Where a step ends: the start of the next one, or the end of the scene. */
 export function stepEnd(scene: Timed, index: number): number {
   return scene.steps[index + 1]?.at ?? scene.duration;
+}
+
+/** How far through the step under way we are, from 0 to 1. */
+export function stepProgress(scene: Timed, t: number): number {
+  const index = stepIndexAt(scene.steps, t);
+  const { at } = scene.steps[index];
+  return clamp01((t - at) / (stepEnd(scene, index) - at));
 }
 
 /** The step that came before this one, looking back into the scene before when there is one. */

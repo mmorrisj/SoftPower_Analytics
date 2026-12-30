@@ -136,6 +136,126 @@ button {
   white-space: nowrap;
 }
 
+.text-link {
+  text-decoration: none;
+}
+
+.menu {
+  position: relative;
+}
+
+.menu > .quiet {
+  min-height: 28px;
+}
+
+.menu-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: max-content;
+  max-width: calc(100vw - var(--gap) * 2);
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--c-panelBorder);
+  border-radius: var(--radius);
+  background: var(--c-tile);
+}
+
+.options {
+  display: grid;
+  gap: 4px;
+}
+
+.options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+}
+
+.options input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--c-caseDoc);
+}
+
+.options select {
+  min-height: 26px;
+  font: inherit;
+  color: inherit;
+  background: var(--c-background);
+  border: 1px solid var(--c-panelBorder);
+  border-radius: 6px;
+}
+
+.shortcuts {
+  margin: 4px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--c-panelBorder);
+  font-size: var(--text-s);
+  color: var(--c-textMuted);
+}
+
+.shortcuts > div {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+}
+
+.shortcuts dd {
+  margin: 0;
+}
+
+/* Only small screens need these: wide ones have the row of numbers and the link beside it. */
+.scene-menu,
+.menu-text-link {
+  display: none;
+}
+
+.scene-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scene-list button {
+  width: 100%;
+  min-height: 36px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  text-align: left;
+}
+
+.scene-list button span {
+  display: inline-block;
+  width: 22px;
+  color: var(--c-textMuted);
+}
+
+.scene-list button[aria-current] {
+  color: var(--c-caseDoc);
+}
+
+.slow-notice {
+  position: absolute;
+  top: calc(var(--top-height) + 6px);
+  left: var(--gap);
+  z-index: 12;
+  margin: 0;
+  max-width: 40ch;
+  font-size: var(--text-s);
+  color: var(--c-textMuted);
+}
+
+.loading {
+  padding: 40vh 24px 0;
+  text-align: center;
+  color: var(--c-textMuted);
+}
+
 .side {
   position: absolute;
   top: calc(var(--top-height) + 6px);
@@ -262,8 +382,8 @@ button {
 
 .tag,
 .label-tag {
-  font-size: 9.5px;
-  letter-spacing: 0.1em;
+  font-size: 11px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--c-caseDoc);
 }
@@ -293,6 +413,7 @@ button {
 .scene-name {
   margin: 0;
   font-size: var(--text-s);
+  font-weight: 400;
   letter-spacing: 0.06em;
   color: var(--c-textMuted);
 }
@@ -351,10 +472,19 @@ button {
 
 .dots {
   display: flex;
-  gap: 6px;
-  margin: 0 0 0 6px;
+  margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.dot-button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
 }
 
 .dot {
@@ -372,8 +502,10 @@ button {
 }
 
 .dot.now {
+  width: 16px;
+  height: 16px;
   border-color: var(--c-caseDoc);
-  background: var(--c-caseDoc);
+  background: conic-gradient(var(--c-caseDoc) calc(var(--done, 0) * 1turn), transparent 0);
 }
 
 /* Text pinned to the 3D scene */
@@ -393,6 +525,10 @@ button {
   font-size: var(--text-s);
   line-height: 1.25;
   color: var(--c-text);
+  /* Enough backing to read over dots and lines, without hiding that they are there. */
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--c-labelBacking);
   text-shadow:
     0 0 4px var(--c-background),
     0 0 10px var(--c-background),
@@ -542,6 +678,16 @@ button {
   text-decoration: none;
 }
 
+.length,
+.watch {
+  font-size: var(--text-m);
+  color: var(--c-textMuted);
+}
+
+.watch {
+  margin: 0 0 4px;
+}
+
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
@@ -664,7 +810,8 @@ button {
   }
 
   .brand span,
-  .quiet,
+  .text-link,
+  .picker,
   .wide-only,
   .label-sub {
     display: none;
@@ -693,24 +840,29 @@ button {
 
   .label .label-tag::after {
     content: 'example';
-    font-size: 8.5px;
-    letter-spacing: 0.08em;
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
   }
 
   .top {
     gap: 8px;
   }
 
-  .pick {
-    width: 19px;
-    height: 19px;
-    padding: 0;
-    font-size: 10px;
+  .scene-menu {
+    display: block;
+    margin-left: auto;
   }
 
-  .picker {
-    gap: 2px;
-    margin: 0 0 0 auto;
+  .menu-text-link {
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+    margin-top: 6px;
+  }
+
+  .menu > .quiet,
+  .options label {
+    min-height: 32px;
   }
 
   .caption {
@@ -724,8 +876,13 @@ button {
 
 /* A phone on its side: little height, so the caption block is kept small. */
 @media (max-height: 519px) {
+  /* Out of sight, but still there for screen readers as the page's heading. */
   .scene-name {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .dock {

@@ -60,7 +60,7 @@ distinct-document basis.*
 
 Ranked by **raw** media volume, Iran appears to dominate MENA influence. Ranked by
 **third-party-corroborated** volume — coverage not originating from the actor's own state media —
-the order inverts completely:
+Iran falls from first to last, and the other three keep their order:
 
 | Actor | Raw docs | Corroborated docs | Self-report share | Rank shift |
 |-------|---------:|------------------:|:-----------------:|:----------:|

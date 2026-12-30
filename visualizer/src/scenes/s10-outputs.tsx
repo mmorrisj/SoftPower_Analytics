@@ -52,7 +52,7 @@ function Extras({ t }: { t: number }) {
     <>
       {SOURCES.map((source, index) => {
         const at = SOURCE_NODES[index];
-        const drop = 0.45 + (narrow && index % 2 ? 0.55 : 0);
+        const drop = 0.45 + (narrow && index % 2 ? 0.85 : 0);
         const lit = Math.max(...asks.map((ask, which) => (agentAsks[which].sources.some((called) => called === index) ? ask : 0)));
         return (
           <group key={source.name}>
@@ -95,7 +95,7 @@ function Extras({ t }: { t: number }) {
       <Segment from={[AGENT_NODE[0] - 0.6, AGENT_NODE[1] - 0.25, 0]} to={[OFFER_X, AGENT_NODE[1] - 0.25, 0]} colour={palette.caseDoc} opacity={offer} dashed />
       <Segment from={[OFFER_X, AGENT_NODE[1] - 0.25, 0]} to={[OFFER_X, TRACK_Y, 0]} colour={palette.caseDoc} opacity={offer} dashed />
       <Segment from={[OFFER_X, TRACK_Y, 0]} to={stations[0]} colour={palette.caseDoc} opacity={offer} dashed />
-      <Label at={[OFFER_X + 3.2, AGENT_NODE[1] - 0.9, 0]} opacity={offer} tone="case" keepInView>
+      <Label at={[OFFER_X + 3.2, AGENT_NODE[1] - (narrow ? 1.7 : 0.9), 0]} opacity={offer} tone="case" keepInView>
         offers the full report; it runs only when the analyst says so
       </Label>
 
@@ -143,7 +143,9 @@ export const outputs: SceneScript = {
         ],
         note: 'Each disc is one kind of data the earlier scenes produced. The dots are the same documents as before.',
         source: AGENT,
+        anchor: 'execution-paths',
         alsoSource: PAPER,
+        alsoAnchor: 'interactive-visualization',
       },
     },
     {
@@ -163,6 +165,7 @@ export const outputs: SceneScript = {
         ],
         code: STAGES.join('\n'),
         source: AGENT,
+        anchor: 'execution-paths',
       },
     },
     {
@@ -182,6 +185,7 @@ export const outputs: SceneScript = {
         ],
         example: agentAsks[0].example,
         source: AGENT,
+        anchor: 'execution-paths',
       },
     },
     {
@@ -199,6 +203,7 @@ export const outputs: SceneScript = {
         ],
         example: agentAsks[1].example,
         source: AGENT,
+        anchor: 'tool-registries-agenttools',
       },
     },
     {
@@ -217,6 +222,7 @@ export const outputs: SceneScript = {
           ['propose_report', 'checks a report scope and offers it; the workflow runs only when the analyst clicks'],
         ],
         source: AGENT,
+        anchor: 'tool-registries-agenttools',
       },
     },
     {
@@ -235,6 +241,7 @@ export const outputs: SceneScript = {
         code: 'report finding\n  -> canonical_events\n  -> daily_event_mentions.doc_ids\n  -> documents',
         note: SCOPE_NOTE,
         source: PAPER,
+        anchor: 'in-app-delivery-with-evidence-tracing',
       },
     },
   ],

@@ -1,8 +1,7 @@
 import { say } from '../data/facts';
 import { article, extracted, headline, TAG } from '../data/illustrative';
 import { FOCUS } from '../field/layouts';
-import { Segment, shown } from '../scene/parts';
-import { Pin } from '../scene/Pin';
+import { Pin, Segment, shown } from '../scene/parts';
 import { palette } from '../theme';
 import { front, PAPER, RUNBOOK } from './shared';
 import type { SceneScript, Vec3 } from './types';
@@ -69,6 +68,7 @@ export const extract: SceneScript = {
         ],
         example: article,
         source: PAPER,
+        anchor: 'step-2-extraction-run',
       },
     },
     {
@@ -81,15 +81,16 @@ export const extract: SceneScript = {
       panel: {
         title: 'Extraction',
         rows: [
-          ['model', 'GPT-4o with the extraction prompt'],
+          ['model', 'a GPT-4o model with the extraction prompt'],
           ['categories', `${say('categories')} instrument categories`],
-          ['initiators', `${say('initiators')} initiating powers`],
+          ['initiators', `${say('initiators')} initiating powers, the United States among them`],
           ['recipients', `${say('recipients')}-state recipient configuration`],
           ['also writes', 'a distilled text holding only the relevant content'],
-          ['measured quality', `category F1 ${say('categoryF1')}`],
+          ['proof of concept', `an earlier model, GPT-4, reached category F1 ${say('categoryF1')}`],
         ],
         example: extracted,
         source: PAPER,
+        anchor: 'step-2-extraction-run',
       },
     },
     {
@@ -108,6 +109,7 @@ export const extract: SceneScript = {
         ],
         code: '-- what clustering reads\nCOALESCE(specific_event_name, event_name)',
         source: RUNBOOK,
+        anchor: '3-rename-generic-event-names---the-historically-skipped-stage',
       },
     },
   ],

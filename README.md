@@ -5,6 +5,8 @@ Middle East & North Africa, runs an AI/ML pipeline that turns ~765K documents in
 events, resolved entities, and materiality-scored initiatives, and serves the results as
 interactive analytics, a research assistant, and analytic insight reports.
 
+**[See how it works](https://mmorrisj.github.io/SoftPower_Analytics/)**: an animated walkthrough of the pipeline.
+
 ```
 raw documents ─► salience gate ─► LLM extraction ─► normalized DB ─► embeddings
       ─► event clustering & consolidation ─► entity resolution ─► summaries & materiality

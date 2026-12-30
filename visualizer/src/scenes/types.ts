@@ -43,8 +43,11 @@ export interface Panel {
   example?: Illus<Example>;
   /** Repository path the facts in this panel come from. */
   source?: string;
+  /** The heading in that document the panel draws on, as GitHub writes it in an address. Checked by scenes.test.ts. */
+  anchor?: string;
   /** A second document, where the panel also draws on one. */
   alsoSource?: string;
+  alsoAnchor?: string;
 }
 
 export interface Step {

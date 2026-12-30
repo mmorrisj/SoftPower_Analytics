@@ -31,6 +31,7 @@ export const neutrals = {
   text: '#F2F5FA',
   textMuted: '#9AA7BD',
   panel: 'rgba(12, 18, 32, 0.86)',
+  labelBacking: 'rgba(7, 11, 20, 0.62)',
   panelBorder: 'rgba(143, 163, 196, 0.28)',
 } as const;
 

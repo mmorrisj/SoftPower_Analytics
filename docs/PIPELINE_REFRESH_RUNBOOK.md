@@ -131,6 +131,10 @@ update `INSIGHT_REPORT_PROMPT.md` Part F/I inventory + `manifest.md` note → up
 walkthrough site quotes in `visualizer/src/data/facts.ts` (`cd visualizer && npm test` names each
 one that no longer matches the reports) → commit.
 
+Before quoting self-report shares, run `python services/pipeline/diagnostics/provenance_audit.py`.
+It splits what the reports set aside into the actor's own outlets and articles with no recorded
+outlet focus, and prints how many documents are left at each stage of the corpus.
+
 ## 9. Ship
 Refresh base-image digest pins (`docker pull` + inspect), bump version refs, release via
 `scripts/docker/push-to-registry.sh registry mmorrisj X.Y.Z`; export the data delta with

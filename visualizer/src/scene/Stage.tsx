@@ -1,6 +1,6 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Bloom, EffectComposer } from '@react-three/postprocessing';
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import type { PerspectiveCamera } from 'three';
 import { scenes } from '../scenes';
 import { shownTime, usePlayer } from '../store';
@@ -49,11 +49,11 @@ function CameraRig() {
   return null;
 }
 
-/** Switches to low-effects mode by itself if the picture stays slow. */
+/** Switches to low-effects mode by itself if the picture stays slow, unless the visitor has picked a mode. */
 function FrameRateWatch() {
   const watch = useRef(startWatch());
   useFrame((_, seconds) => {
-    if (watch.current.slow) return;
+    if (watch.current.slow || usePlayer.getState().lowChosen) return;
     watch.current = watchFrame(watch.current, seconds);
     if (watch.current.slow) usePlayer.getState().set({ low: true });
   });
@@ -86,7 +86,7 @@ export function Stage({ children, onLost }: { children: ReactNode; onLost: () =>
       <CameraRig />
       <FrameRateWatch />
       <ContextLossWatch onLost={onLost} />
-      {children}
+      <Suspense fallback={null}>{children}</Suspense>
       {settings.bloom && (
         <EffectComposer>
           <Bloom mipmapBlur intensity={look.bloom.intensity} luminanceThreshold={look.bloom.threshold} luminanceSmoothing={look.bloom.smoothing} radius={look.bloom.radius} />

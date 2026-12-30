@@ -1,12 +1,18 @@
-import { Line } from '@react-three/drei';
-import { useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
+import { lazy, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 import type { Line2 } from 'three-stdlib';
 import { TAG, type Illus } from '../data/illustrative';
 import type { Vec3 } from '../scenes/types';
 import { palette, timings } from '../theme';
 import { clamp01, easeInOut, progressAt } from '../timeline/easing';
-import { Pin } from './Pin';
 import { arcPoints, arcShown, framePoints, ringPoints, sheetPoints } from './shapes';
+
+/**
+ * The scene scripts hold the story as well as the drawing, and the front page
+ * and the text version need only the story. So the two parts that pull in the
+ * 3D libraries load on their own, with the player.
+ */
+export const Pin = lazy(() => import('./Pin'));
+const Line = lazy(() => import('./Line'));
 
 /** Shared forms the scenes draw around the documents. Each takes an opacity from 0 to 1 and draws nothing at 0. */
 

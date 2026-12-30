@@ -1,5 +1,5 @@
 import { ACTORS, CASE_EVENT, LOOK_ALIKE_EVENT, SPLIT_DAY, type Actor, type Corpus, type Doc } from '../data/corpus';
-import { number } from '../data/facts';
+import { number, type FactId } from '../data/facts';
 import { agentAsks } from '../data/illustrative';
 import type { LayoutId, Vec3 } from '../scenes/types';
 import { palette } from '../theme';
@@ -94,6 +94,9 @@ export const COLUMN = { floor: -3.3, tallest: 6.4, across: 8, deep: 2, cell: 0.2
 /** Left to right, by raw volume and then by corroborated volume, as published. */
 export const RAW_ORDER: readonly Actor[] = ['Iran', 'Turkey', 'China', 'Russia'];
 export const CORROBORATED_ORDER: readonly Actor[] = ['Turkey', 'China', 'Russia', 'Iran'];
+/** The published figure each column is drawn to. */
+export const RAW_FIGURE: Record<Actor, FactId> = { Iran: 'rawIran', Turkey: 'rawTurkey', China: 'rawChina', Russia: 'rawRussia' };
+export const CORROBORATED_FIGURE: Record<Actor, FactId> = { Iran: 'corIran', Turkey: 'corTurkey', China: 'corChina', Russia: 'corRussia' };
 /** Scene units of column height for one published document. */
 export const UNITS_PER_DOCUMENT = COLUMN.tallest / number('rawIran');
 
@@ -119,6 +122,7 @@ interface Ranks {
   /** Position among its actor's self-reported documents. */
   self: Int32Array;
   perActor: Record<Actor, number>;
+  thirdPerActor: Record<Actor, number>;
   /** Height of the vertical lane each event has on the timeline. */
   lane: number[];
   /** Left-to-right place of each event in the scored view. */
@@ -157,7 +161,7 @@ function rank(corpus: Corpus): Ranks {
     scoredX[index] = SCORED.left + (k / (byScore.length - 1)) * (SCORED.right - SCORED.left);
   });
   const focus = corpus.docs.find((d) => d.caseDoc && d.day === SPLIT_DAY)?.i ?? corpus.docs.find((d) => d.caseDoc)?.i ?? 0;
-  return { raw, thirdParty, self, perActor: count, lane, scoredX, focus };
+  return { raw, thirdParty, self, perActor: count, thirdPerActor: countThird, lane, scoredX, focus };
 }
 
 const ranks = new WeakMap<Corpus, Ranks>();
@@ -189,6 +193,13 @@ export function clusterCentres(corpus: Corpus): { caseCentre: Vec3; merged: Vec3
   const add = (o: Vec3): Vec3 => [c[0] + o[0], c[1] + o[1], c[2] + o[2]];
   return { caseCentre: c, merged: add(LOOK_ALIKE_OFFSET.merged), split: add(LOOK_ALIKE_OFFSET.split) };
 }
+
+/**
+ * How far apart rows sit, so that this many dots fill a column exactly to the
+ * height of its published figure. The sample is random, so its own share of
+ * each actor is only close to the published one.
+ */
+const rowHeight = (dots: number, documents: number): number => columnHeight(documents) / Math.max(Math.ceil(dots / (COLUMN.across * COLUMN.deep)), 1);
 
 function inColumn(position: number, x: number, perLayer: number): Vec3 {
   const cell = position % (COLUMN.across * COLUMN.deep);
@@ -250,14 +261,14 @@ function place(id: LayoutId, d: Doc, corpus: Corpus, r: Ranks): DocState {
     }
     case 'actorsRaw':
     case 'actorsMarked': {
-      const perLayer = COLUMN.tallest / Math.ceil(r.perActor.Iran / (COLUMN.across * COLUMN.deep));
+      const perLayer = rowHeight(r.perActor[d.actor], number(RAW_FIGURE[d.actor]));
       const [x, y, z] = inColumn(r.raw[d.i], COLUMN.xs[RAW_ORDER.indexOf(d.actor)], perLayer);
       // The case is not picked out here: its yellow would be taken for the orange of self-reported coverage.
       return state(x, y, z, id === 'actorsMarked' && d.selfReported ? SELF : DOCUMENT, 0.7);
     }
     case 'actorsCorroborated':
     case 'actorsCase': {
-      const perLayer = COLUMN.tallest / Math.ceil(r.perActor.Iran / (COLUMN.across * COLUMN.deep));
+      const perLayer = rowHeight(r.thirdPerActor[d.actor], number(CORROBORATED_FIGURE[d.actor]));
       const x = COLUMN.xs[CORROBORATED_ORDER.indexOf(d.actor)];
       if (d.selfReported) return state(x + (d.a - 0.5) * 2.6, COLUMN.floor - 0.35 - d.b * 0.5, (d.c - 0.5) * 1.2, SELF, 0.22, 0.8);
       const [cx, cy, cz] = inColumn(r.thirdParty[d.i], x, perLayer);

@@ -55,6 +55,7 @@ export const ingest: SceneScript = {
         ],
         note: 'Each dot stands for a document. The dots are a fixed, made-up sample shaped like the real corpus, not the corpus itself, and the share kept at the gate is not to scale.',
         source: PAPER,
+        anchor: 'the-system-at-a-glance',
       },
     },
     {
@@ -77,6 +78,7 @@ export const ingest: SceneScript = {
           ['field', 'documents.salience'],
         ],
         source: PAPER,
+        anchor: 'step-1-salience-run',
       },
     },
     {
@@ -98,6 +100,7 @@ export const ingest: SceneScript = {
         ],
         note: 'The totals quoted for this case are published figures. The single articles, names and scores shown along the way are examples, and are tagged as such.',
         source: CHINA,
+        anchor: '1-key-findings-bluf',
       },
     },
   ],

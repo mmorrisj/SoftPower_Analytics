@@ -29,4 +29,8 @@ describe('writeAddress', () => {
   it('leaves the time out at the start of a scene', () => {
     expect(writeAddress(3, 0)).toBe('?scene=3');
   });
+  it('carries the settings a shared link should keep, and leaves the rest out', () => {
+    expect(writeAddress(3, 7, { low: true, motion: 'reduce' })).toBe('?scene=3&t=7&low=1&motion=reduce');
+    expect(writeAddress(3, 0, { low: false, motion: null })).toBe('?scene=3');
+  });
 });

@@ -62,6 +62,7 @@ export const embed: SceneScript = {
         ],
         note: 'Positions here are an illustrative layout, not real embeddings. This picture has three dimensions; the real space has many more.',
         source: PAPER,
+        anchor: 'technology-stack',
       },
     },
     {
@@ -81,6 +82,7 @@ export const embed: SceneScript = {
           ['used for', 'grouping articles into events, linking events across days, and search'],
         ],
         source: PAPER,
+        anchor: 'technology-stack',
       },
     },
     {
@@ -98,6 +100,7 @@ export const embed: SceneScript = {
           ['picked up in', 'the last scene, where the assistant answers a question'],
         ],
         source: PAPER,
+        anchor: 'layered-rag-context-architecture',
       },
     },
   ],

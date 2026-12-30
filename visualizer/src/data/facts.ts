@@ -33,7 +33,7 @@ export const facts = {
   categories: paper('4', '4 instrument categories'),
   initiators: paper('5', '5 initiating powers'),
   recipients: paper('19', '19-state'),
-  categoryF1: paper('0.865', 'category F1 0.865'),
+  categoryF1: paper('0.865', 'GPT-4 category F1 0.865'),
   batchTypes: paper('17', '17 batch job types'),
   // Thresholds.
   eps: paper('0.15', 'eps=0.15'),
@@ -84,6 +84,13 @@ export const facts = {
   chinaRise: china('+61%', '**1,214 docs (+61% on July\'s 753)**'),
   potashStake: china('28%', '28% stake in Arab Potash Company'),
 } as const satisfies Record<string, Fact>;
+
+/** What period or edition each cited document describes, shown beside its link. */
+export const AS_OF: Readonly<Record<string, string>> = {
+  [PAPER]: 'v6.1, 23 months of coverage',
+  [REPORTS]: 'window to 2026-08-31',
+  [CHINA]: 'window to 2026-08-31',
+};
 
 export type FactId = keyof typeof facts;
 

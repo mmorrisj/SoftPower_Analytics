@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { buildCorpus, SPLIT_DAY, CASE_EVENT, LOOK_ALIKE_EVENT } from '../data/corpus';
 import { number } from '../data/facts';
-import { COLUMN, FIELDS, LAYOUTS, layoutOf, stateOf, type DocState, ENTITY_NODES, SOURCE_NODES } from './layouts';
+import { ACTORS, COLUMN, columnHeight, CORROBORATED_FIGURE, FIELDS, LAYOUTS, layoutOf, RAW_FIGURE, stateOf, type DocState, ENTITY_NODES, SOURCE_NODES } from './layouts';
+import { effects } from '../theme';
 import { agentAsks } from '../data/illustrative';
 
 const corpus = buildCorpus(2000);
@@ -134,4 +135,21 @@ describe('layouts', () => {
     expect(height('China')).toBeGreaterThan(height('Iran'));
     expect(height('Russia')).toBeGreaterThan(height('Iran'));
   });
+
+  // Both effects modes, since each draws a different number of documents.
+  for (const count of [effects.full.documents, effects.low.documents]) {
+    it.each(ACTORS)(`fills %s's columns to their published outlines, with ${count} documents`, (actor) => {
+      const sample = buildCorpus(count);
+      const check = (id: 'actorsRaw' | 'actorsCorroborated', docs: typeof sample.docs, published: number) => {
+        const rows = [...new Set(docs.map((d) => stateOf(layoutOf(id, sample), d.i).y))].sort((a, b) => a - b);
+        const outline = COLUMN.floor + columnHeight(published);
+        const row = columnHeight(published) / rows.length;
+        expect(rows[rows.length - 1]).toBeLessThan(outline);
+        expect(outline - rows[rows.length - 1]).toBeLessThanOrEqual(row / 2 + 1e-4);
+      };
+      const own = sample.docs.filter((d) => d.salient && d.actor === actor);
+      check('actorsRaw', own, number(RAW_FIGURE[actor]));
+      check('actorsCorroborated', own.filter((d) => !d.selfReported), number(CORROBORATED_FIGURE[actor]));
+    });
+  }
 });
