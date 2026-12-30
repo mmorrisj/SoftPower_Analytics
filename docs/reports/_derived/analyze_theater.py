@@ -129,14 +129,15 @@ def fig01(d):
     ax.legend(loc='center left', ncol=1, fontsize=9)
     despine(ax)
     save(fig, '01_provenance_quadrant', pair.sort_values(['initiating_country', 'recipient']),
-         'Each dot = one initiator→recipient relationship (raw ≥200 docs). y = share of coverage NOT from the initiator\'s own media. 2024-08→2026-08.')
+         'Each dot = one initiator→recipient relationship (raw ≥200 docs). y = share of coverage from identified outlets that are not the initiator\'s own media. 2024-08→2026-08.')
 
 
 # ---------------------------------------------------------------- 02 leaderboard
 def fig02(d):
     ag = d['pi'].groupby('initiating_country', as_index=False).agg(
-        raw=('raw_docs', 'sum'), third=('third_party_docs', 'sum'))
-    ag['self_share'] = 1 - ag.third / ag.raw
+        raw=('raw_docs', 'sum'), third=('third_party_docs', 'sum'), own=('self_docs', 'sum'))
+    ag['self_share'] = ag.own / ag.raw
+    ag['unknown_share'] = 1 - (ag.own + ag.third) / ag.raw
     ag = ag.sort_values('third')
     fig, ax = plt.subplots(figsize=(8.6, 4.6))
     y = np.arange(len(ag))
@@ -147,7 +148,7 @@ def fig02(d):
         ax.text(r.third + ag.raw.max() * 0.01, i, f'{r.third:,.0f}', va='center', fontsize=9,
                 color=INK, fontweight='bold', zorder=4)
         ax.text(r.raw + ag.raw.max() * 0.01, i - 0.28,
-                f'raw {r.raw:,.0f} · self-reported {r.self_share:.0%}', va='center',
+                f'raw {r.raw:,.0f} · self-reported {r.self_share:.0%} · unknown {r.unknown_share:.0%}', va='center',
                 fontsize=7.5, color=MUTED, zorder=4)
     ax.set_yticks(y, ag.initiating_country)
     ax.set_xlabel('distinct documents, MENA scope')
@@ -155,7 +156,7 @@ def fig02(d):
     ax.legend(loc='upper right', fontsize=9)
     despine(ax)
     save(fig, '02_corroborated_leaderboard', ag,
-         'Distinct docs per initiator across MENA recipients, 2024-08→2026-08. Colored bar = coverage not from the initiator\'s own media ecosystem.')
+         'Distinct docs per initiator across MENA recipients, 2024-08→2026-08. Colored bar = coverage from identified outlets outside the initiator\'s own media ecosystem.')
 
 
 # ---------------------------------------------------------------- 03 initiative gate

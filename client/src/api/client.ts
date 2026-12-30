@@ -183,9 +183,24 @@ export interface FilterOptions {
   date_range: { min: string; max: string }
 }
 
+/** Every document is the actor's own media, third-party (corroborated), or from an outlet with no recorded focus (unknown). */
+export interface Provenance {
+  total_documents: number
+  corroborated_documents: number
+  unknown_documents: number
+  self_report_share: number
+  unknown_share: number
+}
+
+/** "83% self-reported", with the unknown share after it when there is one. */
+export const provenanceNote = (p: Provenance, own = 'self-reported'): string => {
+  const unknown = Math.round(p.unknown_share * 100)
+  return `${Math.round(p.self_report_share * 100)}% ${own}${unknown ? ` · ${unknown}% unknown outlet` : ''}`
+}
+
 export interface OverallMetrics {
   total_documents: number
-  provenance?: { total_documents: number; corroborated_documents: number; self_report_share: number }
+  provenance?: Provenance
   total_relationships: number
   active_influencers: number
   active_recipients: number
@@ -204,14 +219,14 @@ export interface InfluencerMetrics {
   recipient_breakdown: { recipient: string; count: number }[]
   monthly_trend: { month: string; count: number }[]
   source_breakdown: { source: string; count: number }[]
-  provenance?: { total_documents: number; corroborated_documents: number; self_report_share: number }
+  provenance?: Provenance
 }
 
 export interface BilateralMetrics {
   influencer: string
   recipient: string
   total_documents: number
-  provenance?: { total_documents: number; corroborated_documents: number; self_report_share: number }
+  provenance?: Provenance
   category_breakdown: { category: string; count: number }[]
   subcategory_breakdown: { subcategory: string; count: number }[]
   monthly_trend: { month: string; count: number }[]
@@ -230,7 +245,7 @@ export interface BilateralMetrics {
 export interface RecipientMetrics {
   recipient: string
   total_documents: number
-  provenance?: { total_documents: number; corroborated_documents: number; self_report_share: number }
+  provenance?: Provenance
   influencer_breakdown: { influencer: string; count: number }[]
   category_breakdown: { category: string; count: number }[]
   subcategory_breakdown: { subcategory: string; count: number }[]
@@ -898,11 +913,7 @@ export interface ReportEntityGroup {
 export interface ReportMetrics {
   total_documents: number
   total_events: number
-  provenance?: {
-    total_documents: number
-    corroborated_documents: number
-    self_report_share: number
-  }
+  provenance?: Provenance
   category_distribution: { category: string; count: number; corroborated?: number }[]
   subcategory_distribution: { subcategory: string; count: number }[]
   recipient_distribution: { recipient: string; count: number; corroborated?: number }[]
@@ -1793,6 +1804,7 @@ export interface CompetingInfluenceSummary {
   doc_count: number
   corroborated: number
   self_report_share: number
+  unknown_share: number
   event_count: number
   top_category: string | null
   avg_materiality: number | null
@@ -2079,12 +2091,14 @@ export interface EvidenceDocument {
   title: string | null
   snippet: string | null
   self_reported: boolean
+  source_unknown: boolean
 }
 
 export interface EvidenceSource {
   source_name: string
   docs: number
   self_reported: boolean
+  source_unknown: boolean
 }
 
 export interface EvidenceResponse {
@@ -2099,6 +2113,7 @@ export interface EvidenceResponse {
   top_recipients: string[]
   total_docs: number
   third_party_docs: number
+  unknown_docs: number
   distinct_sources: number
   sources: EvidenceSource[]
   documents: EvidenceDocument[]

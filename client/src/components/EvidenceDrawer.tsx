@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { X, ExternalLink, ShieldCheck, Megaphone, CalendarDays, Newspaper } from 'lucide-react'
+import { X, ExternalLink, CircleHelp, ShieldCheck, Megaphone, CalendarDays, Newspaper } from 'lucide-react'
 import { fetchIntelEvidence } from '../api/client'
 import { ACTOR_COLORS } from './reportFigures/builders'
 import './EvidenceDrawer.css'
@@ -25,7 +25,7 @@ export default function EvidenceDrawer({ name, actor, onClose }: EvidenceDrawerP
     staleTime: 5 * 60 * 1000,
   })
 
-  const docs = (data?.documents ?? []).filter((d) => !thirdPartyOnly || !d.self_reported)
+  const docs = (data?.documents ?? []).filter((d) => !thirdPartyOnly || (!d.self_reported && !d.source_unknown))
   const accent = (actor && ACTOR_COLORS[actor]) || '#1a365d'
 
   return (
@@ -69,6 +69,12 @@ export default function EvidenceDrawer({ name, actor, onClose }: EvidenceDrawerP
                 <span className="ev-stat-n">{data.third_party_docs.toLocaleString()}</span>
                 <span className="ev-stat-l">third-party</span>
               </div>
+              {data.unknown_docs > 0 && (
+                <div className="ev-stat" title="The outlet has no recorded focus, so these count for neither side">
+                  <span className="ev-stat-n">{data.unknown_docs.toLocaleString()}</span>
+                  <span className="ev-stat-l">unknown outlet</span>
+                </div>
+              )}
               <div className="ev-stat">
                 <span className="ev-stat-n">{data.distinct_sources}</span>
                 <span className="ev-stat-l">outlets</span>
@@ -90,7 +96,7 @@ export default function EvidenceDrawer({ name, actor, onClose }: EvidenceDrawerP
                   {data.sources.map((s) => (
                     <span key={s.source_name}
                       className={`ev-chip ${s.self_reported ? 'ev-chip-self' : ''}`}
-                      title={s.self_reported ? "includes the initiator's own media" : 'independent outlet'}>
+                      title={s.self_reported ? "includes the initiator's own media" : s.source_unknown ? 'no recorded focus for this outlet' : 'independent outlet'}>
                       {s.source_name} · {s.docs}
                     </span>
                   ))}
@@ -114,7 +120,9 @@ export default function EvidenceDrawer({ name, actor, onClose }: EvidenceDrawerP
                     <span className="ev-doc-source">
                       {d.self_reported
                         ? <Megaphone size={12} className="ev-ico-self" />
-                        : <ShieldCheck size={12} className="ev-ico-third" />}
+                        : d.source_unknown
+                          ? <CircleHelp size={12} />
+                          : <ShieldCheck size={12} className="ev-ico-third" />}
                       {d.source_name ?? 'unknown source'}
                     </span>
                     <span className="ev-doc-date">{d.date}</span>

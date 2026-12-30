@@ -16,7 +16,7 @@ import {
   ResponsiveContainer,
 } from 'recharts'
 import { ArrowLeft, FileText, Globe, TrendingUp } from 'lucide-react'
-import { fetchInfluencerMetrics } from '../api/client'
+import { fetchInfluencerMetrics, provenanceNote } from '../api/client'
 import { useDrilldown } from '../hooks/useDrilldown'
 import PageGuide from '../components/PageGuide'
 import './Pages.css'
@@ -113,7 +113,7 @@ export default function InfluencerMetricsPage() {
             </div>
             <p className="stat-value">{metrics.provenance.corroborated_documents.toLocaleString()}</p>
             <p style={{ fontSize: '0.8rem', fontWeight: 600, margin: '0.15rem 0 0', color: metrics.provenance.self_report_share >= 0.5 ? '#b91c1c' : '#047857' }}>
-              {Math.round(metrics.provenance.self_report_share * 100)}% self-reported
+              {provenanceNote(metrics.provenance)}
             </p>
           </div>
         )}

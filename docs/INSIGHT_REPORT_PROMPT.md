@@ -392,7 +392,9 @@ higher on the refreshed corpus). For each INIT→RECIP relationship classify eve
 document:
 - **Self-reported** if `source_geofocus` contains INIT (initiator's own media ecosystem).
 - **Recipient/third-party** if it contains RECIP or any non-INIT focus.
-Report `self_reported_share = self / (self + third_party)`. High share = narrative projection;
+- **Unknown** if it is empty. Report it by itself: it counts for neither side. In SQL, `NOT
+  (source_geofocus ILIKE …)` is NULL for these rows, so never derive a share by subtraction.
+Report `self_reported_share = self / raw` and `unknown_share = unknown / raw`. High share = narrative projection;
 low share = independently corroborated traction. Use third-party-corroborated and
 distinct-canonical-event counts as the PRIMARY intensity metric; show raw counts alongside.
 

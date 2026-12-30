@@ -892,6 +892,8 @@ outlet. For any initiator→recipient relationship, each document is classified:
 
 - **Self-reported** — the outlet belongs to the initiator's own media ecosystem
 - **Third-party** — recipient-country or neutral outlets
+- **Unknown** — no focus is recorded for the outlet. Reported separately, and counted for
+  neither side: coverage from an unidentified outlet is no evidence of independence
 
 The ratio of self-reported to third-party coverage is itself analytically meaningful: a
 relationship carried overwhelmingly by the initiator's own media is a *narrative-projection*

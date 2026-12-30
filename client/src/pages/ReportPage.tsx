@@ -12,6 +12,7 @@ import {
   fetchReportConfig,
   exportReportToDocx,
   validateReportStream,
+  provenanceNote,
 } from '../api/client'
 import type {
   ReportRequest,
@@ -979,7 +980,7 @@ export default function ReportPage() {
                   <span style={{ fontSize: '0.75rem', color: '#64748b' }}>
                     {report.metrics.provenance.corroborated_documents.toLocaleString()} corroborated of {report.metrics.provenance.total_documents.toLocaleString()} ·{' '}
                     <strong style={{ color: report.metrics.provenance.self_report_share >= 0.5 ? '#b91c1c' : '#047857' }}>
-                      {Math.round(report.metrics.provenance.self_report_share * 100)}% self-reported
+                      {provenanceNote(report.metrics.provenance)}
                     </strong>
                   </span>
                 )}

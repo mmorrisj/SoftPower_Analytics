@@ -91,7 +91,11 @@ def build_alias(s):
 
 # --------------------------------------------------------------------------- 1. initiative ledger
 def build_initiative_ledger(s):
-    """One row per canonical event (named initiative), MENA-scoped, with per-event provenance."""
+    """One row per canonical event (named initiative), MENA-scoped, with per-event provenance.
+
+    corroboration_share is third-party over all linked documents, so a document whose outlet has
+    no recorded focus counts against the gate, not towards it.
+    """
     s.execute(text("DROP TABLE IF EXISTS analytics.initiative_ledger CASCADE"))
     s.execute(text(f"""
         CREATE TABLE analytics.initiative_ledger AS
@@ -114,8 +118,10 @@ def build_initiative_ledger(s):
                    count(DISTINCT doc_id) FILTER
                      (WHERE source_geofocus ILIKE '%' || initiating_country || '%') AS self_docs,
                    count(DISTINCT doc_id) FILTER
-                     (WHERE source_geofocus IS NULL
-                        OR source_geofocus NOT ILIKE '%' || initiating_country || '%') AS third_docs
+                     (WHERE NULLIF(btrim(source_geofocus), '')
+                            NOT ILIKE '%' || initiating_country || '%') AS third_docs,
+                   count(DISTINCT doc_id) FILTER
+                     (WHERE NULLIF(btrim(source_geofocus), '') IS NULL) AS unknown_docs
             FROM event_docs
             GROUP BY canonical_event_id
         ),
@@ -145,6 +151,7 @@ def build_initiative_ledger(s):
                coalesce(p.distinct_sources, 0)        AS distinct_sources,
                coalesce(p.self_docs, 0)               AS self_docs,
                coalesce(p.third_docs, 0)              AS third_docs,
+               coalesce(p.unknown_docs, 0)            AS unknown_docs,
                round(coalesce(p.third_docs, 0)::numeric
                      / NULLIF(coalesce(p.linked_docs, 0), 0), 3) AS corroboration_share
         FROM canonical_events ce

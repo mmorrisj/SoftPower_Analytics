@@ -77,6 +77,13 @@ Russia and Turkey have **zero** domestic-geofocus outlets ingested, so their low
 shares reflect corpus composition, not validation — for them, corroborated volume is simply the
 intensity measure.
 
+> **Correction pending (2026-12-29).** The self-report shares in this table were worked out as
+> everything that is not third-party. They therefore include articles whose outlet has no recorded
+> focus, which is how Turkey and Russia show a share with no domestic outlets ingested. Such
+> articles will be reported separately as **unknown** from the next rebuild. The raw and
+> corroborated counts, and the ranking, already leave them out.
+> Counts of corroborated *initiatives* do include them, so those may fall.
+
 ## The competitive map: four actors, four lanes
 
 Each actor leads a distinct set of recipients (corroborated leader by recipient):
