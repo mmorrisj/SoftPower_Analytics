@@ -725,6 +725,60 @@ button {
   font-style: normal;
 }
 
+.score-card {
+  display: grid;
+  gap: 6px;
+  width: 168px;
+  padding: 11px 12px;
+  border: 1px solid var(--c-panelBorder);
+  border-radius: 6px;
+  background: var(--c-background);
+  font-size: var(--text-s);
+  line-height: 1.3;
+  text-align: center;
+}
+
+.score-card b {
+  color: var(--c-event);
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.score-card.weak b {
+  color: var(--c-caseDoc);
+}
+
+.score-card small {
+  color: var(--c-textMuted);
+  font-size: var(--text-xs);
+}
+
+.score-bar {
+  position: relative;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--c-tile);
+}
+
+.score-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: var(--c-event);
+}
+
+.weak .score-bar i {
+  background: var(--c-caseDoc);
+}
+
+.score-bar u {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--c-text);
+}
+
 .month-box {
   width: 104px;
   padding: 14px 6px;
@@ -987,6 +1041,11 @@ button {
   .mini-bars {
     width: 124px;
     padding: 7px 8px;
+  }
+
+  .score-card {
+    width: 138px;
+    padding: 8px 9px;
   }
 
   .month-box {

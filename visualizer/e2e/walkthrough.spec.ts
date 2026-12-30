@@ -91,7 +91,7 @@ test.describe('keyboard', () => {
     await open(page, '?scene=1&low=1');
     await page.getByRole('button', { name: /^Scene 4:/ }).focus();
     await page.keyboard.press(' ');
-    await expect(page.locator('.scene-name')).toContainText('Scene 4 of 13');
+    await expect(page.locator('.scene-name')).toContainText('Scene 4 of 14');
     await expect(play(page)).toHaveText('Pause');
   });
 
@@ -104,13 +104,13 @@ test.describe('keyboard', () => {
 
 test.describe('address', () => {
   for (const [address, scene] of [
-    ['?scene=99&low=1', 13],
+    ['?scene=99&low=1', 14],
     ['?scene=0&low=1', 1],
     ['?scene=abc&low=1', 1],
   ] as const) {
     test(`${address} opens scene ${scene}`, async ({ page }) => {
       await open(page, address);
-      await expect(page.locator('.scene-name')).toContainText(`Scene ${scene} of 13`);
+      await expect(page.locator('.scene-name')).toContainText(`Scene ${scene} of 14`);
     });
   }
 
@@ -153,7 +153,7 @@ test('a phone picks scenes by name', async ({ page }) => {
   await open(page, '?scene=1&low=1');
   await page.getByRole('button', { name: /Choose a scene/ }).click();
   await page.getByRole('button', { name: /Materiality/ }).click();
-  await expect(page.locator('.scene-name')).toContainText('Scene 8 of 13');
+  await expect(page.locator('.scene-name')).toContainText('Scene 8 of 14');
 });
 
 test('opening the technical panel on a phone pauses the story', async ({ page }) => {

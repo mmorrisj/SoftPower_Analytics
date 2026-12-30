@@ -11,7 +11,8 @@ import { provenance } from './s10-provenance';
 import { products } from './s11-products';
 import { agent } from './s12-agent';
 import { refresh } from './s13-refresh';
+import { checks } from './s14-checks';
 import type { SceneScript } from './types';
 
 /** The story, in order. */
-export const scenes: readonly SceneScript[] = [watch, ingest, extract, embed, cluster, deconflict, link, materiality, entitiesScene, provenance, products, agent, refresh];
+export const scenes: readonly SceneScript[] = [watch, ingest, extract, embed, cluster, deconflict, link, materiality, entitiesScene, provenance, products, agent, refresh, checks];

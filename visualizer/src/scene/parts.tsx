@@ -162,6 +162,24 @@ export function ProductCard({ at, title, where, opacity = 1 }: { at: Vec3; title
   );
 }
 
+/** One test and its result. The bar shows the score out of 1, and `needed` marks the level it has to reach. */
+export function ScoreCard({ at, title, value, score, needed, note, grow, weak = false, opacity = 1 }: { at: Vec3; title: string; value: string; score: number; needed?: number; note: string; grow: number; weak?: boolean; opacity?: number }) {
+  if (opacity <= 0.01) return null;
+  return (
+    <Pin at={at} opacity={opacity} keepInView>
+      <div className={`score-card${weak ? ' weak' : ''}`}>
+        <strong>{title}</strong>
+        <b>{value}</b>
+        <div className="score-bar" aria-hidden="true">
+          <i style={{ width: `${clamp01(score * grow) * 100}%` }} />
+          {needed !== undefined && <u style={{ left: `${needed * 100}%` }} />}
+        </div>
+        <small>{note}</small>
+      </div>
+    </Pin>
+  );
+}
+
 /** A published run of monthly figures as small bars, each drawn to scale within its own run. */
 export function MiniBars({ at, title, values, months, verdict, grow, opacity = 1, colour = palette.document }: { at: Vec3; title: string; values: readonly number[]; months: readonly string[]; verdict: string; grow: number; opacity?: number; colour?: string }) {
   if (opacity <= 0.01) return null;

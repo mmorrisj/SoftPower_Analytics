@@ -12,6 +12,8 @@ export const PUBLICATION = 'services/publication/README.md';
 export const THEATER = 'docs/reports/mena_theater/report.md';
 export const MANIFEST = 'docs/reports/_derived/manifest.md';
 export const AGENT = 'agent/README.md';
+export const FINDINGS = 'evals/FINDINGS.md';
+export const EVALS = 'evals/README.md';
 
 /** A view from straight in front, `distance` away, centred on (x, y). */
 export const front = (distance: number, x = 0, y = 0): CameraPose => ({ position: [x, y, distance], target: [x, y, 0] });

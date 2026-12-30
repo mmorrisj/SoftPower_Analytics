@@ -1,6 +1,6 @@
 # How it works: the animated walkthrough
 
-A static site that walks through the Soft Power Analytics pipeline in thirteen
+A static site that walks through the Soft Power Analytics pipeline in fourteen
 scenes. It follows one real event (King Abdullah II's state visit to Beijing,
 August 2026) from raw articles to a published finding. Every step has two
 layers: a plain caption saying what the step means for the analysis, and a
@@ -73,7 +73,7 @@ commit. If the case itself stops being a good example, the story lives in
 |---|---|
 | `src/data/` | Facts, illustrative examples, the sample corpus, and the workflow behind each product line (`products.ts`, checked against the pipeline code) |
 | `src/field/` | Where every dot sits in each layout, and the blend between layouts |
-| `src/scenes/` | The thirteen scene scripts: steps, captions, panels, cameras, extra drawing |
+| `src/scenes/` | The fourteen scene scripts: steps, captions, panels, cameras, extra drawing |
 | `src/scene/` | The 3D stage and the drawing helpers scenes use |
 | `src/timeline/` | Playback, easing, and the page address (`?scene=4&t=12`) |
 | `src/ui/` | Player, technical panel, transport, landing page, text version |
