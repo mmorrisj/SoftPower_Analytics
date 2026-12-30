@@ -72,7 +72,7 @@ export const ingest: SceneScript = {
       panel: {
         title: 'The salience gate',
         rows: [
-          ['model', 'GPT-4o-mini, run on ingest'],
+          ['model', 'GPT-5, run on ingest'],
           ['decides', 'whether the article is relevant to soft power'],
           ['kept', 'salient articles go on to extraction'],
           ['field', 'documents.salience'],
